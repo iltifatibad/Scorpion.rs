@@ -1,0 +1,87 @@
+use actix_cors::Cors;
+use actix_web::{http, web, App, HttpServer};
+use dotenv::dotenv;
+
+pub mod schema;
+use crate::schema::*;
+use token::*;
+pub mod app;
+pub mod token;
+use crate::app::*;
+use actix_web::{get, web::ServiceConfig, Error, HttpResponse};
+use libsql::Builder;
+use shuttle_actix_web::ShuttleActixWeb;
+use shuttle_runtime::SecretStore;
+use std::fs;
+use std::fs::File;
+use std::io::{Read, Write};
+
+fn config_handler(config: &mut web::ServiceConfig) {
+    let cors = Cors::default()
+        .allowed_origin("http://localhost:5173")
+        .allowed_methods(vec!["GET", "POST"])
+        .allowed_headers(vec!["Content-Type", "Authorization"]);
+    let scope = web::scope("/api")
+        .service(web::resource("/user/create").to(create_user))
+        .service(web::resource("/user/login").to(login_user))
+        .service(web::resource("/user/get/data").to(get_data))
+        .wrap(cors);
+    config.service(scope);
+}
+
+pub async fn check_f() {
+    let home_dir = std::env::current_dir().expect("Failed to get home directory");
+    let private_key_path = home_dir.join("private_key.pem");
+    let public_key_path = home_dir.join("public_key.pem");
+
+    if fs::exists(&private_key_path).unwrap() {
+        println!("File Exists");
+    } else {
+        println!("Creating Keys");
+        match File::create(private_key_path.clone()) {
+            Ok(_) => {}
+            Err(_) => {}
+        };
+
+        match File::create(public_key_path.clone()) {
+            Ok(_) => {}
+            Err(_) => {}
+        };
+
+        KeysCreator.keyscreator().await;
+    }
+}
+
+#[shuttle_runtime::main]
+async fn main(
+    #[shuttle_runtime::Secrets] secrets: SecretStore,
+) -> ShuttleActixWeb<impl FnOnce(&mut ServiceConfig) + Send + Clone + 'static> {
+    dotenv().ok();
+
+    check_f().await;
+
+    let db_url = secrets.get("TURSO_DATABASE_URL").unwrap();
+    let auth_token = secrets.get("TURSO_AUTH_TOKEN").unwrap();
+    let priv_key = secrets.get("PRIVATE_KEY_PATH").unwrap();
+    let pub_key = secrets.get("PUBLIC_KEY_PATH").unwrap();
+
+    let db = Builder::new_remote(db_url, auth_token)
+        .build()
+        .await
+        .expect("Failed to connect to database");
+
+    let conn = web::Data::new(db);
+
+    let keys_data = web::Data::new(KeysPaths {
+        priv_key: priv_key,
+        public_key: pub_key,
+    });
+
+    let config = move |cfg: &mut web::ServiceConfig| {
+        cfg.app_data(conn.clone());
+        cfg.app_data(keys_data.clone());
+        config_handler(cfg);
+    };
+
+    Ok(config.into())
+}

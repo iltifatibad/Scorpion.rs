@@ -1,0 +1,225 @@
+// The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
+import React, { useState, useEffect } from 'react';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Pagination, Autoplay } from 'swiper/modules';
+import * as echarts from 'echarts';
+const App: React.FC = () => {
+const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+const [currentView, setCurrentView] = useState<'profile'>('profile');
+const userProfile = {
+firstName: 'Alexander',
+lastName: 'Mitchell',
+email: 'alexander.mitchell@techcorp.com',
+company: 'TechCorp Solutions',
+apiUsage: {
+today: {
+'Data API': 2345,
+'Analytics API': 1567,
+'Auth API': 890
+},
+thisWeek: {
+'Data API': 15678,
+'Analytics API': 9876,
+'Auth API': 5432
+},
+thisMonth: {
+'Data API': 45678,
+'Analytics API': 34567,
+'Auth API': 23456
+}
+}
+};
+useEffect(() => {
+if (currentView === 'docs') {
+const chart = echarts.init(document.getElementById('apiChart'));
+const option = {
+animation: false,
+color: ['#DC2626', '#7F1D1D'],
+tooltip: {
+trigger: 'axis'
+},
+xAxis: {
+type: 'category',
+data: ['Free', 'Premium', 'Business']
+},
+yAxis: {
+type: 'value',
+name: 'API Limit'
+},
+series: [
+{
+data: [100, 10000, 50000],
+type: 'bar',
+barWidth: '40%'
+}
+]
+};
+chart.setOption(option);
+}
+if (currentView === 'profile') {
+const usageChart = echarts.init(document.getElementById('usageChart'));
+const usageOption = {
+animation: false,
+tooltip: {
+trigger: 'axis',
+axisPointer: {
+type: 'shadow'
+}
+},
+legend: {
+data: ['Today', 'This Week', 'This Month'],
+textStyle: {
+color: '#fff'
+}
+},
+grid: {
+left: '3%',
+right: '4%',
+bottom: '3%',
+containLabel: true
+},
+xAxis: {
+type: 'category',
+data: ['Data API', 'Analytics API', 'Auth API'],
+axisLabel: {
+color: '#fff'
+}
+},
+yAxis: {
+type: 'value',
+axisLabel: {
+color: '#fff'
+}
+},
+series: [
+{
+name: 'Today',
+type: 'bar',
+data: [2345, 1567, 890],
+color: '#FF6B2B'
+},
+{
+name: 'This Week',
+type: 'bar',
+data: [15678, 9876, 5432],
+color: '#0B4F6C'
+},
+{
+name: 'This Month',
+type: 'bar',
+data: [45678, 34567, 23456],
+color: '#7F1D1D'
+}
+]
+};
+usageChart.setOption(usageOption);
+}
+}, [currentView]);
+
+return (
+<div className="min-h-screen bg-black text-white relative overflow-hidden">
+<nav className="bg-black/50 backdrop-blur-lg border-b border-red-900/30 fixed w-full z-50">
+<div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+<div className="flex items-center space-x-8">
+<h1 className="text-2xl font-bold bg-gradient-to-r from-[#FF6B2B] to-[#1B2735] text-transparent bg-clip-text">
+<a href="/">Scorpion Analytics</a>
+</h1>
+<div className="space-x-4">
+
+<button
+onClick={() => setCurrentView('profile')}
+className={`!rounded-button px-4 py-2 cursor-pointer whitespace-nowrap ${
+currentView === 'profile'
+? 'bg-red-900/30 text-[#FF6B2B]'
+: 'hover:text-[#FF6B2B]'
+} transition-colors`}
+>
+My Profile
+</button>
+</div>
+</div>
+</div>
+</nav>
+<div className="pt-20">
+{currentView === 'docs' ? null : (
+<section className="py-20 px-4">
+<div className="max-w-7xl mx-auto">
+<div className="grid md:grid-cols-3 gap-8">
+<div className="md:col-span-1">
+<div className="bg-black p-8 rounded-xl border border-red-900/30 hover:border-[#FF6B2B] transition-all duration-300">
+<div className="text-center mb-6">
+<img
+src="https://public.readdy.ai/ai/img_res/fa4b564308119c94026b72cc7d49c0b0.jpg"
+alt="Profile"
+className="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-[#FF6B2B]/20 hover:border-[#FF6B2B] transition-colors"
+/>
+<h2 className="text-2xl font-bold">{userProfile.firstName} {userProfile.lastName}</h2>
+<p className="text-gray-400">{userProfile.company}</p>
+</div>
+<div className="space-y-4">
+<div className="flex items-center space-x-3">
+<i className="fas fa-envelope text-[#FF6B2B]"></i>
+<span>{userProfile.email}</span>
+</div>
+<div className="flex items-center space-x-3">
+<i className="fas fa-building text-[#FF6B2B]"></i>
+<span>{userProfile.company}</span>
+</div>
+<div className="flex items-center space-x-3">
+<i className="fas fa-clock text-[#FF6B2B]"></i>
+<span>Member since March 2025</span>
+</div>
+</div>
+</div>
+</div>
+<div className="md:col-span-2">
+<div className="bg-black p-8 rounded-xl border border-red-900/30 hover:border-[#FF6B2B] transition-all duration-300 mb-8">
+<h3 className="text-2xl font-bold mb-6">API Usage Statistics</h3>
+<div id="usageChart" className="w-full h-[400px]"></div>
+</div>
+<div className="grid md:grid-cols-3 gap-4">
+<div className="bg-black p-6 rounded-xl border border-red-900/30 hover:border-[#FF6B2B] transition-all duration-300">
+<h4 className="text-lg font-semibold mb-2">Today's Usage</h4>
+<div className="space-y-2">
+{Object.entries(userProfile.apiUsage.today).map(([api, count]) => (
+<div key={api} className="flex justify-between items-center">
+<span className="text-gray-400">{api}</span>
+<span className="font-bold">{count}</span>
+</div>
+))}
+</div>
+</div>
+<div className="bg-black p-6 rounded-xl border border-red-900/30 hover:border-[#FF6B2B] transition-all duration-300">
+<h4 className="text-lg font-semibold mb-2">This Week</h4>
+<div className="space-y-2">
+{Object.entries(userProfile.apiUsage.thisWeek).map(([api, count]) => (
+<div key={api} className="flex justify-between items-center">
+<span className="text-gray-400">{api}</span>
+<span className="font-bold">{count}</span>
+</div>
+))}
+</div>
+</div>
+<div className="bg-black p-6 rounded-xl border border-red-900/30 hover:border-[#FF6B2B] transition-all duration-300">
+<h4 className="text-lg font-semibold mb-2">This Month</h4>
+<div className="space-y-2">
+{Object.entries(userProfile.apiUsage.thisMonth).map(([api, count]) => (
+<div key={api} className="flex justify-between items-center">
+<span className="text-gray-400">{api}</span>
+<span className="font-bold">{count}</span>
+</div>
+))}
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+)}
+</div>
+</div>
+);
+}
+export default App

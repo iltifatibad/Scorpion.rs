@@ -1,0 +1,310 @@
+use actix_multipart::form::json;
+use actix_web::web;
+use actix_web::web::Form;
+use actix_web::{Error, HttpResponse, HttpServer};
+use base64::{decode, encode};
+use chrono::Utc;
+use chrono::{format, DateTime};
+use futures_util::{FutureExt, TryFutureExt};
+use pem::parse;
+use pem::Pem;
+use random_string::generate;
+use rsa::pkcs1::pem::encoded_len;
+use rsa::pkcs1::DecodeRsaPrivateKey;
+use rsa::pkcs1::DecodeRsaPublicKey;
+use rsa::pkcs1::EncodeRsaPrivateKey;
+use rsa::pkcs1::EncodeRsaPublicKey;
+use rsa::pkcs8::DecodePublicKey;
+use rsa::Pkcs1v15Encrypt;
+use rsa::{RsaPrivateKey, RsaPublicKey};
+use sha1::{Digest, Sha1};
+use shuttle_actix_web::ShuttleActixWeb;
+use shuttle_runtime::DbInput;
+use shuttle_runtime::SecretStore;
+use std::borrow::Borrow;
+use std::fs;
+use std::fs::File;
+use std::io::{Read, Write};
+use std::string::ParseError;
+use std::time::SystemTime;
+
+#[derive(serde::Serialize)]
+pub struct TokenSchema {
+    pub user_id: i32,
+    pub user_role: String,
+    pub priv_key_path: String,
+    pub pub_key_path: String,
+}
+
+#[derive(Debug)]
+pub struct TokenDecrypteSchema {
+    pub token: String,
+    pub database: web::Data<libsql::Database>,
+    pub priv_key_path: String,
+    pub pub_key_path: String,
+}
+
+pub struct KeysCreator;
+
+pub trait KeysCreatorTrait {
+    async fn keyscreator(&self);
+}
+
+pub trait TokenCreate {
+    async fn tokencreate(&self) -> String;
+}
+
+pub trait TokenDecrypte {
+    async fn decrypte(&self) -> Result<HttpResponse, Error>;
+    async fn is_admin(&self) -> Result<HttpResponse, Error>;
+}
+
+impl KeysCreatorTrait for KeysCreator {
+    async fn keyscreator(&self) {
+        let home_dir = std::env::current_dir().expect("Failed to get home directory");
+        let private_key_path = home_dir.join("private_key.pem");
+        let public_key_path = home_dir.join("public_key.pem");
+        // let secrets_path = home_dir.join("Secrets.toml");
+        // println!("{:?}", secrets_path.clone());
+        // let mut secrets_file = fs::OpenOptions::new()
+        //     .write(true) // Yazma izni
+        //     .append(true) // Mevcut verileri silmeden ekleme yap
+        //     .open(secrets_path)
+        //     .expect("Failed to open Secrets.toml");
+        // let format_priv = format!("PRIVATE_KEY_PATH={:?}\n", private_key_path);
+        // let format_pub = format!("PUBLIC_KEY_PATH={:?}", public_key_path);
+        // match secrets_file.write_all(format_priv.as_bytes()) {
+        //     Ok(()) => {
+        //         println!("Data written successfully.");
+        //     }
+        //     Err(e) => {
+        //         println!("Failed to write data: {}", e);
+        //     }
+        // }
+        // secrets_file.write_all(format_priv.as_bytes());
+        // secrets_file.write_all(format_pub.as_bytes());
+
+        let mut rng = rand::thread_rng();
+        let private_key = RsaPrivateKey::new(&mut rng, 2048).expect(" Failed To Generate Priv Key");
+        let public_key = RsaPublicKey::from(&private_key);
+        let mut privfile =
+            File::create(private_key_path.clone()).expect("Unable To Open Private File For Saving");
+        let mut pubfile =
+            File::create(public_key_path.clone()).expect("Unable To Open Public File For Saving");
+        privfile
+            .write_all(
+                private_key
+                    .to_pkcs1_pem(rsa::pkcs8::LineEnding::LF)
+                    .unwrap()
+                    .to_string()
+                    .as_bytes(),
+            )
+            .expect("Failed To Write Data !");
+        pubfile
+            .write_all(
+                public_key
+                    .to_pkcs1_pem(rsa::pkcs8::LineEnding::LF)
+                    .unwrap()
+                    .to_string()
+                    .as_bytes(),
+            )
+            .expect("Failed To Write Data !");
+    }
+}
+
+impl TokenCreate for TokenSchema {
+    async fn tokencreate(&self) -> String {
+        let time = chrono::Utc::now();
+        let data_for_token = format!("{}.{}.{:?}", self.user_id, self.user_role, time);
+
+        // let pem_path = self.priv_key_path.clone();
+        // let pem_path_public = self.pub_key_path.clone();
+
+        let home_dir = std::env::current_dir().expect("Failed to get home directory");
+        let private_key_path = home_dir.join("private_key.pem");
+        let public_key_path = home_dir.join("public_key.pem");
+
+        if fs::exists(&private_key_path).unwrap() {
+            println!("File Exists");
+        } else {
+            println!("Creating Keys");
+            match File::create(private_key_path.clone()) {
+                Ok(_) => {}
+                Err(e) => {
+                    eprintln!("Failed to create private key file: {}", e);
+                    return e.to_string();
+                }
+            };
+
+            match File::create(public_key_path.clone()) {
+                Ok(_) => {}
+                Err(e) => {
+                    eprintln!("Failed to create public key file: {}", e);
+                    return e.to_string();
+                }
+            };
+
+            KeysCreator.keyscreator().await;
+        }
+
+        let range = &mut rand::thread_rng();
+
+        let public_key_pem = fs::read_to_string(public_key_path.clone()).expect("AAAAA");
+        let public_key = RsaPublicKey::from_pkcs1_pem(&public_key_pem).unwrap();
+
+        let encrypted_token = public_key.encrypt(range, Pkcs1v15Encrypt, data_for_token.as_bytes());
+        let base64_encoded = match encrypted_token {
+            Ok(token) => encode(&token), // Başarılıysa base64'e çevir
+            Err(e) => {
+                eprintln!("RSA encryption error: {}", e);
+                return "Hata".to_string();
+            }
+        };
+        base64_encoded
+    }
+}
+
+impl TokenDecrypte for TokenDecrypteSchema {
+    async fn decrypte(&self) -> Result<HttpResponse, Error> {
+        let token = self.token.clone();
+        let decoded_token = decode(token);
+        println!("Decoded Token {:?}", decoded_token.clone());
+        let home_dir = std::env::current_dir().expect("Failed to get home directory");
+        let private_key_path = home_dir.join("private_key.pem");
+        let public_key_path = home_dir.join("public_key.pem");
+
+        // let private_key_path = self.priv_key_path.clone();
+        let private_key_pem =
+            fs::read_to_string(private_key_path.clone()).expect("Failed to read private key");
+        let private_key = RsaPrivateKey::from_pkcs1_pem(&private_key_pem).unwrap();
+
+        let decrypted_data = private_key.decrypt(Pkcs1v15Encrypt, &decoded_token.unwrap());
+        match &decrypted_data {
+            Ok(data) => {}
+            Err(_) => return Ok(HttpResponse::BadRequest().json("Token decryption failed")),
+        }
+        let data_for_check = match String::from_utf8(decrypted_data.unwrap()) {
+            Ok(data) => data,
+            Err(e) => e.to_string(),
+        };
+        let parts_of_token: Vec<&str> = data_for_check.split(".").collect();
+        if parts_of_token.len() < 2 {
+            return Ok(HttpResponse::Forbidden().json("False Token Type"));
+        }
+        let (random_id, role, create_time) =
+            (parts_of_token[0], parts_of_token[1], parts_of_token[2]);
+        let now = chrono::Utc::now();
+        let format_now = format!("{}Z", create_time);
+        let fixed_offset_datetime: DateTime<_> =
+            DateTime::parse_from_str(&format_now, "%+").unwrap();
+
+        let str_to_datetime: DateTime<Utc> = fixed_offset_datetime.with_timezone(&Utc);
+        let duration = now - str_to_datetime;
+        if duration.num_hours() > 1 {
+            let tokenschema = TokenSchema {
+                user_id: random_id.parse().unwrap(),
+                user_role: "user".to_string(),
+                priv_key_path: self.priv_key_path.clone(),
+                pub_key_path: self.pub_key_path.clone(),
+            };
+            let new_token = tokenschema.tokencreate().await;
+            println!("NEW TOKEN {}", new_token);
+            let database_path = self.database.clone();
+            let connect_database = database_path
+                .connect()
+                .expect("Failed To Connect DataBase )");
+
+            let update_token = connect_database
+                .execute(
+                    "UPDATE users set token = ? where id = ?",
+                    libsql::params![new_token.clone(), random_id.clone()],
+                )
+                .await;
+
+            match update_token {
+                Ok(rows_affected) => {
+                    // If the query was successful, you can use rows_affected to check how many rows were modified
+                    return Ok(HttpResponse::Ok().json("Token Updated"));
+                }
+                Err(e) => {
+                    // If an error occurred, handle the error here
+                    return Ok(HttpResponse::Ok().json("AAAAA"));
+                }
+            }
+        }
+        Ok(HttpResponse::Ok().json("Token Decrypted AAAAA"))
+    }
+
+    async fn is_admin(&self) -> Result<HttpResponse, Error> {
+        let token = self.token.clone();
+        let decoded_token = decode(token);
+        // let private_key_path = self.priv_key_path.clone();
+        let home_dir = std::env::current_dir().expect("Failed to get home directory");
+        let private_key_path = home_dir.join("private_key.pem");
+        let public_key_path = home_dir.join("public_key.pem");
+
+        let private_key_pem =
+            fs::read_to_string(private_key_path).expect("Failed to read private key");
+        let private_key = RsaPrivateKey::from_pkcs1_pem(&private_key_pem).unwrap();
+
+        let decrypted_data = private_key.decrypt(Pkcs1v15Encrypt, &decoded_token.unwrap());
+        match &decrypted_data {
+            Ok(data) => {}
+            Err(_) => return Ok(HttpResponse::BadRequest().json("Token decryption failed")),
+        }
+        let data_for_check = match String::from_utf8(decrypted_data.unwrap()) {
+            Ok(data) => data,
+            Err(e) => e.to_string(),
+        };
+        let parts_of_token: Vec<&str> = data_for_check.split(".").collect();
+        if parts_of_token.len() < 2 {
+            return Ok(HttpResponse::Forbidden().json("False Token Type"));
+        }
+        let (random_id, role, create_time) =
+            (parts_of_token[0], parts_of_token[1], parts_of_token[2]);
+        if role == "admin".to_string() {
+        } else {
+            return Ok(HttpResponse::BadRequest().finish());
+        }
+        let now = chrono::Utc::now();
+        let format_now = format!("{}Z", create_time);
+        let fixed_offset_datetime: DateTime<_> =
+            DateTime::parse_from_str(&format_now, "%+").unwrap();
+
+        let str_to_datetime: DateTime<Utc> = fixed_offset_datetime.with_timezone(&Utc);
+        let duration = now - str_to_datetime;
+        if duration.num_hours() > 1 {
+            let tokenschema = TokenSchema {
+                user_id: random_id.parse().unwrap(),
+                user_role: "admin".to_string(),
+                priv_key_path: self.priv_key_path.clone(),
+                pub_key_path: self.pub_key_path.clone(),
+            };
+            let new_token = tokenschema.tokencreate().await;
+            println!("NEW TOKEN {}", new_token);
+            let database_path = self.database.clone();
+            let connect_database = database_path
+                .connect()
+                .expect("Failed To Connect DataBase )");
+
+            let update_token = connect_database
+                .execute(
+                    "UPDATE users set token = ? where id = ?",
+                    libsql::params![new_token.clone(), random_id.clone()],
+                )
+                .await;
+
+            match update_token {
+                Ok(rows_affected) => {
+                    // If the query was successful, you can use rows_affected to check how many rows were modified
+                    return Ok(HttpResponse::Ok().json("Token Updated"));
+                }
+                Err(e) => {
+                    // If an error occurred, handle the error here
+                    return Ok(HttpResponse::Ok().json("Failed To Update Token ."));
+                }
+            }
+        }
+        Ok(HttpResponse::Ok().finish())
+    }
+}

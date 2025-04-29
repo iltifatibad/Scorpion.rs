@@ -1,0 +1,151 @@
+use crate::schema;
+use crate::{token::*, KeysPaths};
+use actix_multipart::Multipart;
+use actix_web::dev::HttpServiceFactory;
+use actix_web::{http, HttpMessage, HttpRequest};
+use actix_web::{web, Error, HttpResponse, Result};
+use chrono::Utc;
+use futures_util::{StreamExt, TryFutureExt};
+use libsql::ffi::SQLITE_OK_LOAD_PERMANENTLY;
+use rand::{self, Rng};
+use schema::*;
+use serde::{Deserialize, Serialize};
+use std::any::Any;
+use std::fs::File;
+use std::io::Write;
+
+pub async fn create_user(
+    user: web::Json<SigninUser>,
+    db: web::Data<libsql::Database>,
+    keys: web::Data<KeysPaths>,
+) -> Result<HttpResponse, Error> {
+    let mut ranid: i32 = rand::thread_rng().gen();
+    let conn = db.connect().expect("Hello");
+
+    // Check if user with generated ID already exists
+    let query_result = conn
+        .query("SELECT * FROM users WHERE id = ?", libsql::params![ranid])
+        .await;
+
+    if let Ok(mut rows) = query_result {
+        if let Ok(Some(_row)) = rows.next().await {
+            ranid = rand::thread_rng().gen();
+        }
+    }
+
+    let email_query_result = conn
+        .query(
+            "SELECT * FROM users WHERE email = ?",
+            libsql::params![user.email.clone()],
+        )
+        .await;
+    println!("Checkig gmail {}", user.email.clone());
+
+    if let Ok(mut rows) = email_query_result {
+        if let Ok(Some(_row)) = rows.next().await {
+            return Ok(HttpResponse::BadRequest().json("Email already registered"));
+        }
+    }
+
+    let tokenschema = TokenSchema {
+        user_id: ranid,
+        user_role: "user".to_string(),
+        priv_key_path: keys.priv_key.clone(),
+        pub_key_path: keys.public_key.clone(),
+    };
+
+    let token = tokenschema.tokencreate().await;
+
+    let registertime = Utc::now().to_string();
+
+    let result = conn.execute(
+        "INSERT INTO users (id, name, surname, email, company, duty, password, token, registertime, plan, tokenratelimit) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        libsql::params![
+            ranid,
+            user.name.clone(),
+            user.surname.clone(),
+            user.email.clone(),
+            user.company.clone(),
+            "user",
+            user.password.clone(),
+            token.clone(),
+            registertime,
+            "free",
+            100
+        ],
+    ).await;
+
+    match result {
+        Ok(_) => Ok(HttpResponse::Ok().json(token)),
+        Err(e) => {
+            eprintln!("Error occurred while inserting user: {:?}", e);
+            Ok(HttpResponse::InternalServerError().json(format!("Error: {}", e)))
+        }
+    }
+}
+
+pub async fn login_user(
+    user: web::Json<LoginUser>,
+    db: web::Data<libsql::Database>,
+    req: HttpRequest,
+) -> Result<HttpResponse, Error> {
+    let conn = db.connect().expect("A");
+
+    // Query the database for the user
+    let query_result = conn.query(
+        "SELECT id, name, surname, email, password, token FROM users WHERE email = ? AND password = ?",
+        libsql::params![user.email.clone(), user.password.clone()]
+    ).await;
+
+    match query_result {
+        Ok(mut rows) => {
+            if let Some(return_token) = rows.next().await.expect("B") {
+                let ret_token = Returntoken {
+                    token: return_token.get(5).unwrap(),
+                };
+                Ok(HttpResponse::Ok().json(ret_token))
+            } else {
+                Ok(HttpResponse::BadRequest().json("Not Ok"))
+            }
+        }
+        Err(_) => Ok(HttpResponse::BadRequest().json("Not Ok")),
+    }
+}
+
+pub async fn get_data(
+    db: web::Data<libsql::Database>,
+    req: HttpRequest,
+) -> Result<HttpResponse, Error> {
+    let token = req
+        .headers()
+        .get("authorization")
+        .unwrap()
+        .to_str()
+        .unwrap();
+    let conn = db.connect().expect("Failed To Connect DataBase");
+    let query = conn
+        .query(
+            "SELECT id, name, surname, email, company, plan  FROM users WHERE token = ? ",
+            libsql::params![token],
+        )
+        .await;
+    println!("{}", token);
+    match query {
+        Ok(mut rows) => {
+            if let Some(datas) = rows.next().await.expect("Failed Read Datas") {
+                let data = Userdata {
+                    id: datas.get(0).unwrap(),
+                    name: datas.get(1).unwrap(),
+                    surname: datas.get(2).unwrap(),
+                    email: datas.get(3).unwrap(),
+                    company: datas.get(4).unwrap(),
+                    plan: datas.get(5).unwrap(),
+                };
+                Ok(HttpResponse::Ok().json(data))
+            } else {
+                Ok(HttpResponse::BadRequest().json("Token Isn't Find"))
+            }
+        }
+        Err(_) => Ok(HttpResponse::BadRequest().json("Row Isn't Returned")),
+    }
+}
