@@ -6,7 +6,7 @@ import * as echarts from 'echarts';
 const App: React.FC = () => {
 const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-const [currentView, setCurrentView] = useState<'profile'>('profile');
+const [currentView, setCurrentView] = useState<'profile' | 'docs' | 'tokens'>('profile');
 const [userData, setUserData] = useState({
   
 firstName: '',
@@ -37,7 +37,7 @@ thisMonth: {
 }
 };
 
-
+const [generatedToken, setGeneratedToken] = useState<string | null>(null);
 useEffect (() => {
     const fetchdata = async() => {
        if (window.sessionStorage.getItem("token") != null){
@@ -176,12 +176,25 @@ currentView === 'profile'
 >
 My Profile
 </button>
+
+<button
+onClick={() => setCurrentView('token')}
+className={`!rounded-button px-4 py-2 cursor-pointer whitespace-nowrap ${
+currentView === 'token'
+? 'bg-red-900/30 text-[#FF6B2B]'
+: 'hover:text-[#FF6B2B]'
+} transition-colors`}
+>
+Token API
+</button>
+
+
 </div>
 </div>
 </div>
 </nav>
 <div className="pt-20">
-{currentView === 'docs' ? null : (
+{currentView === 'profile' &&  (
 <section className="py-20 px-4">
 <div className="max-w-7xl mx-auto">
 <div className="grid md:grid-cols-3 gap-8">
@@ -257,6 +270,52 @@ className="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-[#FF6B2B]/20 hove
 </div>
 </section>
 )}
+
+{currentView === "token" && (
+
+<section className="py-20 px-4">
+  <div className="max-w-7xl mx-auto">
+    <div className="grid md:grid-cols-3 gap-8">
+      
+      {/* Sidebar boş bırakıldı ya da başka bir şeyle doldurulabilir */}
+      <div className="md:col-span-1">
+        <div className="bg-black p-8 rounded-xl border border-red-900/30 text-center text-white">
+          <h2 className="text-xl font-bold">Token Managment</h2>
+          <p className="text-gray-400 mt-2"> My Old Tokens </p>
+        </div>
+      </div>
+
+      {/* Token Section */}
+      <div className="md:col-span-2">
+        <div className="bg-black p-8 rounded-xl border border-red-900/30 hover:border-[#FF6B2B] transition-all duration-300 text-white">
+          <h3 className="text-2xl font-bold mb-6">Create Token</h3>
+
+          <button
+            onClick={() => {
+              const randomToken = Math.random().toString(36).substring(2, 18);
+              setGeneratedToken(randomToken);
+            }}
+            className="bg-[#FF6B2B] hover:bg-orange-600 text-white font-bold py-2 px-4 rounded transition"
+          >
+            Create Token
+          </button>
+
+          {generatedToken && (
+            <p className="mt-4 text-lg">
+              <span className="text-gray-400">Token:</span> <span className="font-mono">{generatedToken}</span>
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+  
+)}
+
+
+
 </div>
 </div>
 );
