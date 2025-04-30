@@ -7,11 +7,17 @@ const App: React.FC = () => {
 const [isMenuOpen, setIsMenuOpen] = useState(false);
 
 const [currentView, setCurrentView] = useState<'profile'>('profile');
+const [userData, setUserData] = useState({
+  
+firstName: '',
+lastName: '',
+email: '',
+company: '',
+})
+
+
 const userProfile = {
-firstName: 'Alexander',
-lastName: 'Mitchell',
-email: 'alexander.mitchell@techcorp.com',
-company: 'TechCorp Solutions',
+  
 apiUsage: {
 today: {
 'Data API': 2345,
@@ -30,6 +36,39 @@ thisMonth: {
 }
 }
 };
+
+
+useEffect (() => {
+    const fetchdata = async() => {
+       if (window.sessionStorage.getItem("token") != null){
+         const data = await fetch("http://127.0.0.1:8000/api/user/get/data", {
+           method: "POST",
+           headers: {
+             "Content-Type": "application/json",
+             "Authorization": `${window.sessionStorage.getItem("token")}`
+           },
+
+           
+         })
+
+      const result = await data.json();
+      setUserData({
+        firstName: result.name || "",
+        lastName: result.surname || "",
+        email: result.email || "",
+        company: result.company || "",        
+      })
+       }else {
+setTimeout(() => {
+            window.location.href = "/";
+  }, 10000);
+                 
+  
+       }
+    }
+    fetchdata();
+},[]);
+
 useEffect(() => {
 if (currentView === 'docs') {
 const chart = echarts.init(document.getElementById('apiChart'));
@@ -154,17 +193,17 @@ src="https://public.readdy.ai/ai/img_res/fa4b564308119c94026b72cc7d49c0b0.jpg"
 alt="Profile"
 className="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-[#FF6B2B]/20 hover:border-[#FF6B2B] transition-colors"
 />
-<h2 className="text-2xl font-bold">{userProfile.firstName} {userProfile.lastName}</h2>
-<p className="text-gray-400">{userProfile.company}</p>
+<h2 className="text-2xl font-bold">{userData.firstName} {userData.lastName}</h2>
+<p className="text-gray-400">{userData.company}</p>
 </div>
 <div className="space-y-4">
 <div className="flex items-center space-x-3">
 <i className="fas fa-envelope text-[#FF6B2B]"></i>
-<span>{userProfile.email}</span>
+<span>{userData.email}</span>
 </div>
 <div className="flex items-center space-x-3">
 <i className="fas fa-building text-[#FF6B2B]"></i>
-<span>{userProfile.company}</span>
+<span>{userData.company}</span>
 </div>
 <div className="flex items-center space-x-3">
 <i className="fas fa-clock text-[#FF6B2B]"></i>

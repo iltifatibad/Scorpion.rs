@@ -59,10 +59,7 @@ const LogSign: React.FC = () => {
   if (!response.ok) {
     console.log(result);
     setIsEmail(true);
-  }
- 
-  console.log(result);
-  if (isLogin) {
+  } else if (isLogin) {
         setTimeout(() => {
           window.sessionStorage.setItem("token",result)
           window.location.href = "/";
@@ -86,7 +83,7 @@ const LogSign: React.FC = () => {
   const handleForgotPassword = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
-      const response = await fetch("https://scorpion-fzug.shuttle.app/api/forgot", {
+      const response = await fetch("http:/127.0.0.1:8000/api/forgot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: formData.resetEmail }),
