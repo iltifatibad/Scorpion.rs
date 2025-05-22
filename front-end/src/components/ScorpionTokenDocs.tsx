@@ -1,18 +1,17 @@
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 
-import React, { useState, useEffect } from 'react';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Pagination, Autoplay } from 'swiper/modules';
-import * as echarts from 'echarts';
+import React, { useState, useEffect } from "react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Pagination, Autoplay } from "swiper/modules";
+import * as echarts from "echarts";
 
 const TokenDocs: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('quick-start');
-
+  const [activeTab, setActiveTab] = useState("quick-start");
 
   const documentationContent = {
-    'quick-start': {
-      title: 'Quick Start',
+    "quick-start": {
+      title: "Quick Start",
       content: `
         <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">1. Create API Key</h3>
         <pre class="bg-gray-900 p-4 rounded-lg mb-6 hover:border-[#FF6B2B] hover:border transition-all duration-300">
@@ -36,10 +35,10 @@ curl https://api.scorpion.rs/v1/data \\
   }
 }
         </pre>
-      `
+      `,
     },
-    'authentication': {
-      title: 'Authentication',
+    authentication: {
+      title: "Authentication",
       content: `
         <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">Token-Based Authentication</h3>
         <p class="mb-4">The Scorpion.rs API uses JWT (JSON Web Tokens) for authentication. A valid token is required for each request.</p>
@@ -60,10 +59,10 @@ Content-Type: application/json
 GET /api/v1/protected-route
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
         </pre>
-      `
+      `,
     },
-    'endpoints': {
-      title: 'API Endpoints',
+    endpoints: {
+      title: "API Endpoints",
       content: `
         <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">User Endpoints</h3>
         <div class="space-y-4 mb-6">
@@ -92,10 +91,10 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
             <p class="text-gray-400">Revokes a token</p>
           </div>
         </div>
-      `
+      `,
     },
-    'rate-limiting': {
-      title: 'Rate Limits',
+    "rate-limiting": {
+      title: "Rate Limits",
       content: `
         <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">Plan-Based Limits</h3>
         <div class="overflow-x-auto">
@@ -135,51 +134,53 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
   "reset_time": "2025-03-17T12:00:00Z"
 }
         </pre>
-      `
-    }
+      `,
+    },
   };
 
   return (
     <div className="min-h-screen bg-black text-white relative overflow-hidden">
       <header className="fixed w-full top-0 z-50 bg-black/80 backdrop-blur-md border-b border-red-900/30">
-  <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-    {/* Logo ve Başlık */}
-    <div className="flex items-center gap-2">
-      <img
-        src="https://public.readdy.ai/ai/img_res/4347aebf464a7288bb9b5e0791344110.jpg"
-        alt="Scorpion Logo"
-        className="w-12 h-12 object-cover"
-      />
-      <a href="/">
-        <span className="text-2xl font-bold text-orange-500">Scorpion.rs</span>
-      </a>
-    </div>
+        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+          {/* Logo ve Başlık */}
+          <div className="flex items-center gap-2">
+            <img
+              src="https://public.readdy.ai/ai/img_res/4347aebf464a7288bb9b5e0791344110.jpg"
+              alt="Scorpion Logo"
+              className="w-12 h-12 object-cover"
+            />
+            <a href="/">
+              <span className="text-2xl font-bold text-orange-500">
+                Scorpion.rs
+              </span>
+            </a>
+          </div>
 
-    {/* Sağ Menü ve Butonlar */}
-    <div className="flex items-center gap-6">
-      <a href="LOS" className="hidden md:block">
-        <button className="!rounded-button bg-gradient-to-r from-gray-800 to-gray-950 hover:from-gray-700 hover:to-gray-900 px-6 py-2 cursor-pointer whitespace-nowrap shadow-lg shadow-gray-900/20 border border-gray-900/30">
-          Login / Sign Up
-        </button>
-      </a>
+          {/* Sağ Menü ve Butonlar */}
+          <div className="flex items-center gap-6">
+            <a href="LOS" className="hidden md:block">
+              <button className="!rounded-button bg-gradient-to-r from-gray-800 to-gray-950 hover:from-gray-700 hover:to-gray-900 px-6 py-2 cursor-pointer whitespace-nowrap shadow-lg shadow-gray-900/20 border border-gray-900/30">
+                Login / Sign Up
+              </button>
+            </a>
 
-      {/* Mobil Menü Butonu */}
-      <button
-        onClick={() => setIsMenuOpen(!isMenuOpen)}
-        className="md:hidden text-2xl cursor-pointer p-2 bg-gray-800 text-white rounded"
-      >
-        ☰
-      </button>
-    </div>
-  </div>
-</header>
-<br></br>
+            {/* Mobil Menü Butonu */}
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="md:hidden text-2xl cursor-pointer p-2 bg-gray-800 text-white rounded"
+            >
+              ☰
+            </button>
+          </div>
+        </div>
+      </header>
+      <br></br>
       <section className="py-20 px-4">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-4xl font-bold text-center mb-16 bg-gradient-to-r from-[#FF6B2B] to-[#1B2735] text-transparent bg-clip-text hover:scale-105 transition-transform">
             Documentation Of Token Service.
           </h2>
-          
+
           <div className="grid md:grid-cols-4 gap-8">
             <div className="md:col-span-1 space-y-2">
               {Object.entries(documentationContent).map(([key, { title }]) => (
@@ -188,20 +189,24 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
                   onClick={() => setActiveTab(key)}
                   className={`w-full text-left px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer whitespace-nowrap hover:shadow-[0_0_15px_rgba(255,107,43,0.3)] ${
                     activeTab === key
-                      ? 'bg-red-900/30 text-[#FF6B2B] shadow-[0_0_20px_rgba(255,107,43,0.4)]'
-                      : 'hover:bg-red-900/20'
+                      ? "bg-red-900/30 text-[#FF6B2B] shadow-[0_0_20px_rgba(255,107,43,0.4)]"
+                      : "hover:bg-red-900/20"
                   }`}
                 >
                   {title}
                 </button>
               ))}
             </div>
-            
+
             <div className="md:col-span-3 bg-black/30 rounded-xl p-6 border border-red-900/30 hover:border-[#FF6B2B] transition-colors duration-300 hover:shadow-[0_0_30px_rgba(255,107,43,0.2)]">
-              <h3 className="text-3xl font-bold mb-6 hover:text-[#FF6B2B] transition-colors">{documentationContent[activeTab].title}</h3>
+              <h3 className="text-3xl font-bold mb-6 hover:text-[#FF6B2B] transition-colors">
+                {documentationContent[activeTab].title}
+              </h3>
               <div
                 className="prose prose-invert max-w-none"
-                dangerouslySetInnerHTML={{ __html: documentationContent[activeTab].content }}
+                dangerouslySetInnerHTML={{
+                  __html: documentationContent[activeTab].content,
+                }}
               />
             </div>
           </div>
@@ -213,7 +218,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
           <h2 className="text-4xl font-bold text-center mb-16 bg-gradient-to-r from-[#FF6B2B] to-[#1B2735] text-transparent bg-clip-text hover:scale-105 transition-transform">
             Example Applications
           </h2>
-          
+
           <div className="grid md:grid-cols-3 gap-8">
             <div className="bg-black p-8 rounded-xl backdrop-blur-sm border border-red-900/30 hover:border-[#FF6B2B] hover:shadow-[0_0_30px_rgba(255,107,43,0.3)] transition-all duration-300">
               <img
@@ -221,9 +226,12 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
                 alt="Mobile App"
                 className="w-full h-48 object-cover rounded-lg mb-6 hover:opacity-80 transition-opacity"
               />
-              <h3 className="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">Mobile SDK</h3>
+              <h3 className="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">
+                Mobile SDK
+              </h3>
               <p className="text-gray-300 mb-4">
-                Quickly integrate your mobile application with ready-to-use SDKs for iOS and Android.
+                Quickly integrate your mobile application with ready-to-use SDKs
+                for iOS and Android.
               </p>
               <button className="!rounded-button bg-gradient-to-r from-[#0B4F6C] to-[#01273F] hover:from-[#0C5C7D] hover:to-[#023047] px-6 py-2 cursor-pointer whitespace-nowrap hover:shadow-[0_0_15px_rgba(11,79,108,0.5)] transition-shadow">
                 Explore SDK
@@ -236,9 +244,12 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
                 alt="Web Dashboard"
                 className="w-full h-48 object-cover rounded-lg mb-6 hover:opacity-80 transition-opacity"
               />
-              <h3 className="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">Web Dashboard</h3>
+              <h3 className="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">
+                Web Dashboard
+              </h3>
               <p className="text-gray-300 mb-4">
-                Track your usage statistics with our ready-to-use web dashboard component.
+                Track your usage statistics with our ready-to-use web dashboard
+                component.
               </p>
               <button className="!rounded-button bg-gradient-to-r from-[#0B4F6C] to-[#01273F] hover:from-[#0C5C7D] hover:to-[#023047] px-6 py-2 cursor-pointer whitespace-nowrap hover:shadow-[0_0_15px_rgba(11,79,108,0.5)] transition-shadow">
                 See Demo
@@ -251,9 +262,12 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
                 alt="CLI Tool"
                 className="w-full h-48 object-cover rounded-lg mb-6 hover:opacity-80 transition-opacity"
               />
-              <h3 className="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">CLI Tool</h3>
+              <h3 className="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">
+                CLI Tool
+              </h3>
               <p className="text-gray-300 mb-4">
-                Manage your APIs through the terminal with our command line tool.
+                Manage your APIs through the terminal with our command line
+                tool.
               </p>
               <button className="!rounded-button bg-gradient-to-r from-[#0B4F6C] to-[#01273F] hover:from-[#0C5C7D] hover:to-[#023047] px-6 py-2 cursor-pointer whitespace-nowrap hover:shadow-[0_0_15px_rgba(11,79,108,0.5)] transition-shadow">
                 Download CLI
@@ -264,7 +278,6 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
       </section>
     </div>
   );
-}
+};
 
 export default TokenDocs;
-

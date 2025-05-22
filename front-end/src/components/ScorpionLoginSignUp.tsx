@@ -29,9 +29,9 @@ const LogSign: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-   const url = isLogin
-          ? "http://127.0.0.1:8000/api/user/login"
-          : "http://127.0.0.1:8000/api/user/create"
+    const url = isLogin
+      ? "http://127.0.0.1:8000/api/user/login"
+      : "http://127.0.0.1:8000/api/user/create";
 
     const payload = isLogin
       ? {
@@ -47,38 +47,33 @@ const LogSign: React.FC = () => {
           company: formData.company,
         };
 
-      try {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
-  const result = await response.json();
+      const result = await response.json();
 
-  if (!response.ok) {
-    console.log(result);
-    setIsEmail(true);
-  } else if (isLogin) {
+      if (!response.ok) {
+        console.log(result);
+        setIsEmail(true);
+      } else if (isLogin) {
         setTimeout(() => {
-          window.sessionStorage.setItem("token",result)
+          window.sessionStorage.setItem("token", result);
           window.location.href = "/";
-  }, 1000);
-
-   }else {
-    setTimeout(() => {
-      window.sessionStorage.setItem("token",result)
-      window.location.href = "/";
-  }, 1000);
-  }
-
-} catch (error: any) {
-  alert(`Error: ${error.message}`);
-}
-
-
-
-      };
+        }, 1000);
+      } else {
+        setTimeout(() => {
+          window.sessionStorage.setItem("token", result);
+          window.location.href = "/";
+        }, 1000);
+      }
+    } catch (error: any) {
+      alert(`Error: ${error.message}`);
+    }
+  };
 
   const handleForgotPassword = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -113,13 +108,13 @@ const LogSign: React.FC = () => {
               className="w-12 h-12 object-cover"
             />
             <a href="/">
-              <span className="text-2xl font-bold text-orange-500">Scorpion.rs</span>
+              <span className="text-2xl font-bold text-orange-500">
+                Scorpion.rs
+              </span>
             </a>
           </div>
 
-     
           <div className="flex items-center gap-6">
-          
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="md:hidden text-2xl cursor-pointer p-2 bg-gray-800 text-white rounded"
@@ -167,7 +162,7 @@ const LogSign: React.FC = () => {
               onChange={handleInputChange}
               className="w-full px-4 py-3 rounded-lg bg-zinc-800 text-white border border-zinc-700 focus:border-[#FF6B00] focus:outline-none transition-colors"
             />
-            { !isLogin && isEmail && (
+            {!isLogin && isEmail && (
               <div className="flex items-center justify-between">
                 <button
                   type="button"
@@ -177,9 +172,7 @@ const LogSign: React.FC = () => {
                   Email Already Registered
                 </button>
               </div>
-
-                  
-               )}
+            )}
 
             {!isLogin && (
               <input
@@ -230,7 +223,6 @@ const LogSign: React.FC = () => {
               </div>
             )}
 
-
             <button
               type="submit"
               className="!rounded-button w-full py-3 bg-[#FF6B00] text-white font-bold hover:bg-[#FF8533] transition-colors"
@@ -254,32 +246,31 @@ const LogSign: React.FC = () => {
         {/* Forgot Password Modal */}
         {showForgotPassword && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-             <header className="fixed w-full top-0 z-50 bg-black/80 backdrop-blur-md border-b border-red-900/30">
-                <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-    
-                  <div className="flex items-center gap-2">
-            <img
-              src="https://public.readdy.ai/ai/img_res/4347aebf464a7288bb9b5e0791344110.jpg"
-              alt="Scorpion Logo"
-              className="w-12 h-12 object-cover"
-            />
-            <a href="/">
-              <span className="text-2xl font-bold text-orange-500">Scorpion.rs</span>
-            </a>
-          </div>
-
-        
-          <div className="flex items-center gap-6">
-        
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden text-2xl cursor-pointer p-2 bg-gray-800 text-white rounded"
-            >
-              ☰
-            </button>
-                  </div>
+            <header className="fixed w-full top-0 z-50 bg-black/80 backdrop-blur-md border-b border-red-900/30">
+              <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+                <div className="flex items-center gap-2">
+                  <img
+                    src="https://public.readdy.ai/ai/img_res/4347aebf464a7288bb9b5e0791344110.jpg"
+                    alt="Scorpion Logo"
+                    className="w-12 h-12 object-cover"
+                  />
+                  <a href="/">
+                    <span className="text-2xl font-bold text-orange-500">
+                      Scorpion.rs
+                    </span>
+                  </a>
                 </div>
-              </header>
+
+                <div className="flex items-center gap-6">
+                  <button
+                    onClick={() => setIsMenuOpen(!isMenuOpen)}
+                    className="md:hidden text-2xl cursor-pointer p-2 bg-gray-800 text-white rounded"
+                  >
+                    ☰
+                  </button>
+                </div>
+              </div>
+            </header>
 
             <div className="bg-zinc-900 p-8 rounded-lg w-full max-w-md relative">
               <button
@@ -292,7 +283,8 @@ const LogSign: React.FC = () => {
                 Reset Password
               </h2>
               <p className="text-zinc-400 mb-6 text-center">
-                Enter your email address and we'll send you instructions to reset your password.
+                Enter your email address and we'll send you instructions to
+                reset your password.
               </p>
               <form onSubmit={handleForgotPassword}>
                 <input
@@ -309,16 +301,15 @@ const LogSign: React.FC = () => {
                 >
                   Send Reset Instructions
                 </button>
-               <div className="mt-6 text-center">
-               <a
-                  type="button"
-                  href = "/LOS"
-                  className="text-[#FF6B00] text-sm hover:text-[#FF8533] transition-colors"
-                >
-                  Return To Login
-                </a>
-              </div>
-
+                <div className="mt-6 text-center">
+                  <a
+                    type="button"
+                    href="/LOS"
+                    className="text-[#FF6B00] text-sm hover:text-[#FF8533] transition-colors"
+                  >
+                    Return To Login
+                  </a>
+                </div>
               </form>
             </div>
           </div>

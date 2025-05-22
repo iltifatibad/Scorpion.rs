@@ -103,7 +103,8 @@ pub async fn login_user(
                 let ret_token = Returntoken {
                     token: return_token.get(5).unwrap(),
                 };
-                Ok(HttpResponse::Ok().json(ret_token))
+                println!("{:?}", ret_token.token);
+                Ok(HttpResponse::Ok().json(ret_token.token))
             } else {
                 Ok(HttpResponse::BadRequest().json("Not Ok"))
             }
