@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use sha1::digest::typenum::Integer;
 
 #[derive(Clone)]
 pub struct KeysPaths {
@@ -23,6 +24,7 @@ pub struct LoginUser {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Returntoken {
+    pub id: i64,
     pub token: String,
 }
 
@@ -34,4 +36,14 @@ pub struct Userdata {
     pub email: String,
     pub company: String,
     pub plan: String,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct CreateToken {
+    pub id: i64,
+}
+
+#[derive(Serialize)]
+pub struct TokenResponse {
+    pub token: String,
 }

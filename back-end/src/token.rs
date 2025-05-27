@@ -36,6 +36,11 @@ pub struct TokenSchema {
     pub pub_key_path: String,
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
+pub struct TokenUser {
+    pub id: i64,
+}
+
 #[derive(Debug)]
 pub struct TokenDecrypteSchema {
     pub token: String,
@@ -59,30 +64,15 @@ pub trait TokenDecrypte {
     async fn is_admin(&self) -> Result<HttpResponse, Error>;
 }
 
+pub trait TokenUserTrait {
+    async fn tokenusercreate(&self, db: web::Data<libsql::Database>) -> String;
+}
+
 impl KeysCreatorTrait for KeysCreator {
     async fn keyscreator(&self) {
         let home_dir = std::env::current_dir().expect("Failed to get home directory");
         let private_key_path = home_dir.join("private_key.pem");
         let public_key_path = home_dir.join("public_key.pem");
-        // let secrets_path = home_dir.join("Secrets.toml");
-        // println!("{:?}", secrets_path.clone());
-        // let mut secrets_file = fs::OpenOptions::new()
-        //     .write(true) // Yazma izni
-        //     .append(true) // Mevcut verileri silmeden ekleme yap
-        //     .open(secrets_path)
-        //     .expect("Failed to open Secrets.toml");
-        // let format_priv = format!("PRIVATE_KEY_PATH={:?}\n", private_key_path);
-        // let format_pub = format!("PUBLIC_KEY_PATH={:?}", public_key_path);
-        // match secrets_file.write_all(format_priv.as_bytes()) {
-        //     Ok(()) => {
-        //         println!("Data written successfully.");
-        //     }
-        //     Err(e) => {
-        //         println!("Failed to write data: {}", e);
-        //     }
-        // }
-        // secrets_file.write_all(format_priv.as_bytes());
-        // secrets_file.write_all(format_pub.as_bytes());
 
         let mut rng = rand::thread_rng();
         let private_key = RsaPrivateKey::new(&mut rng, 2048).expect(" Failed To Generate Priv Key");
@@ -154,7 +144,7 @@ impl TokenCreate for TokenSchema {
 
         let encrypted_token = public_key.encrypt(range, Pkcs1v15Encrypt, data_for_token.as_bytes());
         let base64_encoded = match encrypted_token {
-            Ok(token) => encode(&token), // Başarılıysa base64'e çevir
+            Ok(token) => encode(&token),
             Err(e) => {
                 eprintln!("RSA encryption error: {}", e);
                 return "Hata".to_string();
@@ -306,5 +296,67 @@ impl TokenDecrypte for TokenDecrypteSchema {
             }
         }
         Ok(HttpResponse::Ok().finish())
+    }
+}
+
+impl TokenUserTrait for TokenUser {
+    async fn tokenusercreate(&self, db: web::Data<libsql::Database>) -> String {
+        let time = chrono::Utc::now();
+        let data_for_token = format!("{}.{:?}", self.id, time);
+
+        let home_dir = std::env::current_dir().expect("Failed to get home directory");
+        let private_key_path = home_dir.join("private_key.pem");
+        let public_key_path = home_dir.join("public_key.pem");
+
+        if fs::exists(&private_key_path).unwrap() {
+            println!("File Exists");
+        } else {
+            println!("Creating Keys");
+            match File::create(private_key_path.clone()) {
+                Ok(_) => {}
+                Err(e) => {
+                    eprintln!("Failed to create private key file: {}", e);
+                    return e.to_string();
+                }
+            };
+
+            match File::create(public_key_path.clone()) {
+                Ok(_) => {}
+                Err(e) => {
+                    eprintln!("Failed to create public key file: {}", e);
+                    return e.to_string();
+                }
+            };
+
+            KeysCreator.keyscreator().await;
+        }
+
+        let range = &mut rand::thread_rng();
+
+        let public_key_pem = fs::read_to_string(public_key_path.clone()).expect("AAAAA");
+        let public_key = RsaPublicKey::from_pkcs1_pem(&public_key_pem).unwrap();
+
+        let encrypted_token = public_key.encrypt(range, Pkcs1v15Encrypt, data_for_token.as_bytes());
+        let base64_encoded = match encrypted_token {
+            Ok(token) => encode(&token),
+            Err(e) => {
+                eprintln!("RSA encryption error: {}", e);
+                return "Error".to_string();
+            }
+        };
+
+        let conn = db.connect().expect(" Failed To Connect Database ");
+
+        let check_token = conn
+            .query(
+                "SELECT * FROM usertoken WHERE token = ?",
+                libsql::params![base64_encoded.clone()],
+            )
+            .await;
+        if let Ok(mut rows) = check_token {
+            if let Ok(Some(_row)) = rows.next().await {}
+        }
+
+        base64_encoded
     }
 }

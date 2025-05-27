@@ -8,6 +8,7 @@ use token::*;
 pub mod app;
 pub mod token;
 use crate::app::*;
+use crate::token::*;
 use actix_web::{get, web::ServiceConfig, Error, HttpResponse};
 use libsql::Builder;
 use shuttle_actix_web::ShuttleActixWeb;
@@ -25,6 +26,7 @@ fn config_handler(config: &mut web::ServiceConfig) {
         .service(web::resource("/user/create").to(create_user))
         .service(web::resource("/user/login").to(login_user))
         .service(web::resource("/user/get/data").to(get_data))
+        .service(web::resource("/account/createtoken").to(tokenuser))
         .wrap(cors);
     config.service(scope);
 }

@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, Autoplay } from "swiper/modules";
 import * as echarts from "echarts";
-import {createUserToken} from "../middleware/createtoken.js"
+import { createUserToken } from "../middleware/createtoken.js";
 const App: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -11,6 +11,7 @@ const App: React.FC = () => {
     "profile",
   );
   const [userData, setUserData] = useState({
+    id: 0,
     firstName: "",
     lastName: "",
     email: "",
@@ -37,21 +38,17 @@ const App: React.FC = () => {
     },
   };
 
-  const createUserToken = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    
-  }
-
   const handleButtonToken = async () => {
-    const token = window.sessionStorage.getItem("token");
-    
-    if ( token != null) {      
-    try {
-      const data = await createUserToken(token); // createUserToken fonksiyonunu bekliyoruz
-      console.log('Token başarıyla oluşturuldu:', data);
-    } catch (err) {
-        console.error('Hata:', err);
-    }
+    const token = window.sessionStorage.getItem("id");
+
+    if (token != null) {
+      try {
+        const data = await createUserToken(token);
+        setGeneratedToken(data);
+        console.log(data);
+      } catch (err) {
+        console.error("Error", err);
+      }
     }
   };
 
@@ -69,6 +66,7 @@ const App: React.FC = () => {
 
         const result = await data.json();
         setUserData({
+          id: result.id || 0,
           firstName: result.name || "",
           lastName: result.surname || "",
           email: result.email || "",
@@ -217,6 +215,8 @@ const App: React.FC = () => {
                         alt="Profile"
                         className="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-[#FF6B2B]/20 hover:border-[#FF6B2B] transition-colors"
                       />
+                      <h2 className="text-2xl font-bold">{userData.id}</h2>
+
                       <h2 className="text-2xl font-bold">
                         {userData.firstName} {userData.lastName}
                       </h2>
@@ -326,9 +326,11 @@ const App: React.FC = () => {
                     </button>
 
                     {generatedToken && (
-                      <p className="mt-4 text-lg">
+                      <p className="mt-4 text-lg overflow-auto">
                         <span className="text-gray-400">Token:</span>{" "}
-                        <span className="font-mono">{generatedToken}</span>
+                        <span className="font-mono inline-block whitespace-nowrap">
+                          {generatedToken}
+                        </span>
                       </p>
                     )}
                   </div>

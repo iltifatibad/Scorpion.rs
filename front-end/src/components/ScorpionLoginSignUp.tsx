@@ -61,12 +61,14 @@ const LogSign: React.FC = () => {
         setIsEmail(true);
       } else if (isLogin) {
         setTimeout(() => {
-          window.sessionStorage.setItem("token", result);
+          window.sessionStorage.setItem("id", result.id);
+          window.sessionStorage.setItem("token", result.token);
           window.location.href = "/";
         }, 1000);
       } else {
         setTimeout(() => {
-          window.sessionStorage.setItem("token", result);
+          window.sessionStorage.setItem("id", result.id);
+          window.sessionStorage.setItem("token", result.token);
           window.location.href = "/";
         }, 1000);
       }

@@ -101,10 +101,11 @@ pub async fn login_user(
         Ok(mut rows) => {
             if let Some(return_token) = rows.next().await.expect("B") {
                 let ret_token = Returntoken {
+                    id: return_token.get(0).unwrap(),
                     token: return_token.get(5).unwrap(),
                 };
                 println!("{:?}", ret_token.token);
-                Ok(HttpResponse::Ok().json(ret_token.token))
+                Ok(HttpResponse::Ok().json(ret_token))
             } else {
                 Ok(HttpResponse::BadRequest().json("Not Ok"))
             }
@@ -149,4 +150,16 @@ pub async fn get_data(
         }
         Err(_) => Ok(HttpResponse::BadRequest().json("Row Isn't Returned")),
     }
+}
+
+pub async fn tokenuser(data: web::Json<TokenUser>) -> Result<HttpResponse, Error> {
+    let token = TokenUser {
+        id: data.id.clone(),
+    };
+    let create_token = token.tokenusercreate().await;
+    println!("{}", create_token);
+    let response = TokenResponse {
+        token: create_token,
+    };
+    return Ok(HttpResponse::Ok().json(response));
 }
