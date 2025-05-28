@@ -16,6 +16,7 @@ const App: React.FC = () => {
     lastName: "",
     email: "",
     company: "",
+    token : "",
   });
 
   const userProfile = {
@@ -65,12 +66,24 @@ const App: React.FC = () => {
         });
 
         const result = await data.json();
+
+         const statistics = await fetch("http://127.0.0.1:8000/api/user/get/tokendata", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `${window.sessionStorage.getItem("id")}`,
+          },
+        });
+
+        const statistics_result = await statistics.json();
+        
         setUserData({
           id: result.id || 0,
           firstName: result.name || "",
           lastName: result.surname || "",
           email: result.email || "",
           company: result.company || "",
+          token : statistics_result.token || "",
         });
       } else {
         setTimeout(() => {

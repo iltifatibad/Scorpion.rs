@@ -152,14 +152,30 @@ pub async fn get_data(
     }
 }
 
-pub async fn tokenuser(data: web::Json<TokenUser>) -> Result<HttpResponse, Error> {
+pub async fn tokenuser(
+    data: web::Json<TokenUser>,
+    db: web::Data<libsql::Database>,
+) -> Result<HttpResponse, Error> {
     let token = TokenUser {
         id: data.id.clone(),
     };
-    let create_token = token.tokenusercreate().await;
+    let create_token = token.tokenusercreate(db.clone()).await;
     println!("{}", create_token);
     let response = TokenResponse {
         token: create_token,
     };
     return Ok(HttpResponse::Ok().json(response));
+}
+
+pub async fn tokenuserstatistics(
+    data: web::Json<TokenUser>,
+    db: web::Data<libsql::Database>,
+) -> Result<HttpResponse, Error> {
+    let statistics = TokenUser {
+        id: data.id.clone(),
+    };
+
+    let value = statistics.tokengetstatistics(db).await?;
+
+    Ok(HttpResponse::Ok().json(value))
 }

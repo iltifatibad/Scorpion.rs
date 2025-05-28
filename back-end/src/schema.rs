@@ -43,7 +43,7 @@ pub struct CreateToken {
     pub id: i64,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 pub struct TokenResponse {
     pub token: String,
 }
