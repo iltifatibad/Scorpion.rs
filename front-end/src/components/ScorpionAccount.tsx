@@ -73,6 +73,7 @@ const App: React.FC = () => {
             "Content-Type": "application/json",
             Authorization: `${window.sessionStorage.getItem("id")}`,
           },
+          
         });
 
         const statistics_result = await statistics.json();

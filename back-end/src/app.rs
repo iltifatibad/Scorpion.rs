@@ -5,7 +5,7 @@ use actix_web::dev::HttpServiceFactory;
 use actix_web::{http, HttpMessage, HttpRequest};
 use actix_web::{web, Error, HttpResponse, Result};
 use chrono::Utc;
-use futures_util::{StreamExt, TryFutureExt};
+use futures_util::{AsyncBufReadExt, StreamExt, TryFutureExt};
 use libsql::ffi::SQLITE_OK_LOAD_PERMANENTLY;
 use rand::{self, Rng};
 use schema::*;
@@ -168,12 +168,18 @@ pub async fn tokenuser(
 }
 
 pub async fn tokenuserstatistics(
-    data: web::Json<TokenUser>,
     db: web::Data<libsql::Database>,
+    req: HttpRequest,
 ) -> Result<HttpResponse, Error> {
-    let statistics = TokenUser {
-        id: data.id.clone(),
-    };
+    let id = req
+        .headers()
+        .get("authorization")
+        .unwrap()
+        .to_str()
+        .unwrap()
+        .parse::<i64>()
+        .unwrap();
+    let statistics = TokenUser { id: id.clone() };
 
     let value = statistics.tokengetstatistics(db).await?;
 
