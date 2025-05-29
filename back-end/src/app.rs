@@ -50,8 +50,8 @@ pub async fn create_user(
     let tokenschema = TokenSchema {
         user_id: ranid,
         user_role: "user".to_string(),
-        priv_key_path: keys.priv_key.clone(),
-        pub_key_path: keys.public_key.clone(),
+        // priv_key_path: keys.priv_key.clone(),
+        // pub_key_path: keys.public_key.clone(),
     };
 
     let token = tokenschema.tokencreate().await;

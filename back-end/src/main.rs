@@ -4,9 +4,11 @@ use dotenv::dotenv;
 
 pub mod schema;
 use crate::schema::*;
+use crate::usertoken::*;
 use token::*;
 pub mod app;
 pub mod token;
+pub mod usertoken;
 use crate::app::*;
 use crate::token::*;
 use actix_web::{get, web::ServiceConfig, Error, HttpResponse};
@@ -28,6 +30,7 @@ fn config_handler(config: &mut web::ServiceConfig) {
         .service(web::resource("/user/get/data").to(get_data))
         .service(web::resource("/account/createtoken").to(tokenuser))
         .service(web::resource("/user/get/tokendata").to(tokenuserstatistics))
+        .service(web::resource("/create/usertoken").to(createusertoken))
         .wrap(cors);
     config.service(scope);
 }

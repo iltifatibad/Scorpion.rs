@@ -34,8 +34,8 @@ use crate::schema::TokenResponse;
 pub struct TokenSchema {
     pub user_id: i32,
     pub user_role: String,
-    pub priv_key_path: String,
-    pub pub_key_path: String,
+    // pub priv_key_path: String,
+    // pub pub_key_path: String,
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -47,8 +47,8 @@ pub struct TokenUser {
 pub struct TokenDecrypteSchema {
     pub token: String,
     pub database: web::Data<libsql::Database>,
-    pub priv_key_path: String,
-    pub pub_key_path: String,
+    // pub priv_key_path: String,
+    //  pub pub_key_path: String,
 }
 
 pub struct KeysCreator;
@@ -200,8 +200,8 @@ impl TokenDecrypte for TokenDecrypteSchema {
             let tokenschema = TokenSchema {
                 user_id: random_id.parse().unwrap(),
                 user_role: "user".to_string(),
-                priv_key_path: self.priv_key_path.clone(),
-                pub_key_path: self.pub_key_path.clone(),
+                // priv_key_path: self.priv_key_path.clone(),
+                // pub_key_path: self.pub_key_path.clone(),
             };
             let new_token = tokenschema.tokencreate().await;
             println!("NEW TOKEN {}", new_token);
@@ -273,8 +273,8 @@ impl TokenDecrypte for TokenDecrypteSchema {
             let tokenschema = TokenSchema {
                 user_id: random_id.parse().unwrap(),
                 user_role: "admin".to_string(),
-                priv_key_path: self.priv_key_path.clone(),
-                pub_key_path: self.pub_key_path.clone(),
+                //  priv_key_path: self.priv_key_path.clone(),
+                //  pub_key_path: self.pub_key_path.clone(),
             };
             let new_token = tokenschema.tokencreate().await;
             println!("NEW TOKEN {}", new_token);
