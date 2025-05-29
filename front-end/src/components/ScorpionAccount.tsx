@@ -16,7 +16,7 @@ const App: React.FC = () => {
     lastName: "",
     email: "",
     company: "",
-    token : "",
+    token: "",
   });
 
   const userProfile = {
@@ -67,24 +67,26 @@ const App: React.FC = () => {
 
         const result = await data.json();
 
-         const statistics = await fetch("http://127.0.0.1:8000/api/user/get/tokendata", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `${window.sessionStorage.getItem("id")}`,
+        const statistics = await fetch(
+          "http://127.0.0.1:8000/api/user/get/tokendata",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `${window.sessionStorage.getItem("id")}`,
+            },
           },
-          
-        });
+        );
 
         const statistics_result = await statistics.json();
-        
+
         setUserData({
           id: result.id || 0,
           firstName: result.name || "",
           lastName: result.surname || "",
           email: result.email || "",
           company: result.company || "",
-          token : statistics_result.token || "",
+          token: statistics_result.token || "",
         });
       } else {
         setTimeout(() => {
@@ -339,11 +341,15 @@ const App: React.FC = () => {
                       Create Token
                     </button>
 
-                    {generatedToken && (
+                    {(userData.token !== ""
+                      ? userData.token
+                      : generatedToken) && (
                       <p className="mt-4 text-lg overflow-auto">
                         <span className="text-gray-400">Token:</span>{" "}
                         <span className="font-mono inline-block whitespace-nowrap">
-                          {generatedToken}
+                          {userData.token !== ""
+                            ? userData.token
+                            : generatedToken}
                         </span>
                       </p>
                     )}

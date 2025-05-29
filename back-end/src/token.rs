@@ -365,18 +365,64 @@ impl TokenUserTrait for TokenUser {
                             continue; // Retry
                         }
                         _ => {
-                            let result = conn
-                                .execute(
-                                    "INSERT INTO usertoken (id, token) VALUES (?,?)",
-                                    libsql::params![self.id, base64_encoded.clone()],
+                            let check_id = conn
+                                .query(
+                                    "SELECT * FROM usertoken WHERE id = ?",
+                                    libsql::params![self.id],
                                 )
                                 .await;
 
-                            match result {
-                                Ok(_) => return base64_encoded,
+                            match check_id {
+                                Ok(mut row_id) => {
+                                    match row_id.next().await {
+                                        Ok(Some(_row_id)) => {
+                                            println!("ID already has a generated token!");
+                                            let update_token = conn
+                                                .execute(
+                                                    "UPDATE usertoken SET token = ? WHERE id = ?",
+                                                    libsql::params![
+                                                        base64_encoded.clone(),
+                                                        self.id
+                                                    ],
+                                                )
+                                                .await;
+                                            match update_token {
+                                                Ok(_updated_token) => {
+                                                    return base64_encoded;
+                                                }
+                                                Err(_) => {
+                                                    " Failed To Return Updated Token ".to_string();
+                                                }
+                                            }
+                                            return "Token already exists".to_string();
+                                            // Uygun bir dönüş eklenmeli
+                                        }
+                                        Ok(None) => {
+                                            // ID bulunamadı, devam edebiliriz
+
+                                            let result = conn.execute(
+                                                "INSERT INTO usertoken (id, token) VALUES (?, ?)",
+                                                libsql::params![self.id, base64_encoded.clone()],
+                                            )
+                                                .await;
+
+                                            match result {
+                                                Ok(_) => return base64_encoded,
+                                                Err(e) => {
+                                                    eprintln!("Veritabanına ekleme hatası: {}", e);
+                                                    return "Veritabanı hatası".to_string();
+                                                }
+                                            }
+                                        }
+                                        Err(_) => {
+                                            println!("Failed to get data by ID.");
+                                            return "Query failed".to_string();
+                                        }
+                                    }
+                                }
                                 Err(e) => {
-                                    eprintln!("Veritabanına ekleme hatası: {}", e);
-                                    return "Veritabanı hatası".to_string();
+                                    eprintln!("Error: {}", e);
+                                    return "Error".to_string();
                                 }
                             }
                         }
