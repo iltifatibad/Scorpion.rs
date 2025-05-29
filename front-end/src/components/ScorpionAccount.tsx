@@ -40,62 +40,90 @@ const App: React.FC = () => {
   };
 
   const handleButtonToken = async () => {
-    const token = window.sessionStorage.getItem("id");
+    const id = window.sessionStorage.getItem("id");
+    if (!id) return;
 
-    if (token != null) {
-      try {
-        const data = await createUserToken(token);
-        setGeneratedToken(data);
-        console.log(data);
-      } catch (err) {
-        console.error("Error", err);
-      }
+    try {
+      const newToken = await createUserToken(id);
+      // Token hem generatedToken yerine userData.token olarak güncelleniyor
+      setUserData((prev) => ({
+        ...prev,
+        token: newToken,
+      }));
+      console.log(newToken);
+    } catch (err) {
+      console.error("Error", err);
     }
   };
 
-  const [generatedToken, setGeneratedToken] = useState<string | null>(null);
   useEffect(() => {
-    const fetchdata = async () => {
-      if (window.sessionStorage.getItem("token") != null) {
-        const data = await fetch("http://127.0.0.1:8000/api/user/get/data", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `${window.sessionStorage.getItem("token")}`,
-          },
-        });
+    const fetchData = async () => {
+      const token = window.sessionStorage.getItem("token");
+      const id = window.sessionStorage.getItem("id");
 
-        const result = await data.json();
-
-        const statistics = await fetch(
-          "http://127.0.0.1:8000/api/user/get/tokendata",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `${window.sessionStorage.getItem("id")}`,
-            },
-          },
-        );
-
-        const statistics_result = await statistics.json();
-
-        setUserData({
-          id: result.id || 0,
-          firstName: result.name || "",
-          lastName: result.surname || "",
-          email: result.email || "",
-          company: result.company || "",
-          token: statistics_result.token || "",
-        });
-      } else {
+      if (!token) {
         setTimeout(() => {
           window.location.href = "/";
         }, 10000);
+        return;
       }
+
+      const dataResponse = await fetch(
+        "http://127.0.0.1:8000/api/user/get/data",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: token,
+          },
+        },
+      );
+
+      const result = await dataResponse.json();
+
+      setUserData({
+        id: result.id || 0,
+        firstName: result.name || "",
+        lastName: result.surname || "",
+        email: result.email || "",
+        company: result.company || "",
+        token: "", // Tokenı boş bırakıyoruz, fetchStatistics içinde güncellenecek
+      });
+
+      // Token istatistiklerini çek ve userData.token'ı güncelle
+      await fetchStatistics();
     };
-    fetchdata();
+
+    fetchData();
   }, []);
+
+  const fetchStatistics = async () => {
+    const id = window.sessionStorage.getItem("id");
+    if (!id) return;
+
+    const statisticsResponse = await fetch(
+      "http://127.0.0.1:8000/api/user/get/tokendata",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: id,
+        },
+      },
+    );
+
+    if (!statisticsResponse.ok) {
+      console.error("Statistics fetch failed");
+      return;
+    }
+
+    const statistics_result = await statisticsResponse.json();
+
+    setUserData((prev) => ({
+      ...prev,
+      token: statistics_result.token || "",
+    }));
+  };
 
   useEffect(() => {
     if (currentView === "docs") {
@@ -334,25 +362,21 @@ const App: React.FC = () => {
                   <div className="bg-black p-8 rounded-xl border border-red-900/30 hover:border-[#FF6B2B] transition-all duration-300 text-white">
                     <h3 className="text-2xl font-bold mb-6">Create Token</h3>
 
+                    {userData.token && (
+                      <p className="mt-4 text-lg overflow-auto">
+                        <span className="text-gray-400">Token:</span>{" "}
+                        <span className="font-mono inline-block whitespace-nowrap">
+                          {userData.token}
+                        </span>
+                      </p>
+                    )}
+
                     <button
                       onClick={handleButtonToken}
                       className="bg-[#FF6B2B] hover:bg-orange-600 text-white font-bold py-2 px-4 rounded transition"
                     >
                       Create Token
                     </button>
-
-                    {(userData.token !== ""
-                      ? userData.token
-                      : generatedToken) && (
-                      <p className="mt-4 text-lg overflow-auto">
-                        <span className="text-gray-400">Token:</span>{" "}
-                        <span className="font-mono inline-block whitespace-nowrap">
-                          {userData.token !== ""
-                            ? userData.token
-                            : generatedToken}
-                        </span>
-                      </p>
-                    )}
                   </div>
                 </div>
               </div>
