@@ -7,8 +7,13 @@ pub async fn createusertoken(
     req: HttpRequest,
     body: web::Json<Returntoken>,
 ) -> Result<HttpResponse, Error> {
-    let new_token = TokenSchema {
-        user_id: req.headers().get("Authorization").unwrap().to_str().unwrap();
-    };
+    //let new_token = TokenSchema {
+    //    user_id: req
+    //          .headers()
+    //          .get("Authorization")
+    //          .unwrap()
+    //          .to_str()
+    //           .unwrap(),
+    //};
     Ok(HttpResponse::Ok().finish())
 }
