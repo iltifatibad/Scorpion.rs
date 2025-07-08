@@ -31,6 +31,7 @@ fn config_handler(config: &mut web::ServiceConfig) {
         .service(web::resource("/account/createtoken").to(tokenuser))
         .service(web::resource("/user/get/tokendata").to(tokenuserstatistics))
         .service(web::resource("/create/usertoken").to(createusertoken))
+        .service(web::resource("/create/token/user").to(personaltokens))
         .wrap(cors);
     config.service(scope);
 }

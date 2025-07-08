@@ -3,7 +3,7 @@ use crate::{token::*, KeysPaths};
 use actix_multipart::Multipart;
 use actix_web::dev::HttpServiceFactory;
 use actix_web::{http, HttpMessage, HttpRequest};
-use actix_web::{web, Error, HttpResponse, Result};
+use actix_web::{web, Error, HttpResponse};
 use chrono::Utc;
 use futures_util::{AsyncBufReadExt, StreamExt, TryFutureExt};
 use libsql::ffi::SQLITE_OK_LOAD_PERMANENTLY;
@@ -184,4 +184,26 @@ pub async fn tokenuserstatistics(
     let value = statistics.tokengetstatistics(db).await?;
 
     Ok(HttpResponse::Ok().json(value))
+}
+
+pub async fn personaltokens(
+    db: web::Data<libsql::Database>,
+    req: HttpRequest,
+    payload: web::Json<PersonalTokenSchema>,
+) -> Result<HttpResponse, Error> {
+    let check_token = req
+        .headers()
+        .get("authorization")
+        .unwrap()
+        .to_str()
+        .unwrap();
+    let auth_id = payload.id;
+    let user_id = payload.userid;
+
+    let id = auth_id.to_string() + user_id;
+    let token = TokenUser {
+        id: id.parse::<i64>().unwrap(),
+    };
+    let create_token = token.tokenusercreate(db.clone()).await;
+    Ok(HttpResponse::Ok().json(create_token))
 }

@@ -47,3 +47,9 @@ pub struct CreateToken {
 pub struct TokenResponse {
     pub token: String,
 }
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct PersonalTokenSchema {
+    pub id: i64,
+    pub userid: i64,
+}
