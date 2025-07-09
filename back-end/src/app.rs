@@ -7,6 +7,7 @@ use actix_web::{web, Error, HttpResponse};
 use chrono::Utc;
 use futures_util::{AsyncBufReadExt, StreamExt, TryFutureExt};
 use libsql::ffi::SQLITE_OK_LOAD_PERMANENTLY;
+use libsql::Row;
 use rand::{self, Rng};
 use schema::*;
 use serde::{Deserialize, Serialize};
@@ -191,6 +192,7 @@ pub async fn personaltokens(
     req: HttpRequest,
     payload: web::Json<PersonalTokenSchema>,
 ) -> Result<HttpResponse, Error> {
+    let conn = db.connect().expect(" Failed To Connect DataBase ");
     let check_token = req
         .headers()
         .get("authorization")
@@ -200,15 +202,39 @@ pub async fn personaltokens(
     let auth_id = payload.id;
     let user_id = payload.userid;
     let mut id = String::new();
-    if payload.username != None {
-        id = auth_id.to_string() + user_id.to_string().as_str() + id.as_str();
-    } else {
-        id = auth_id.to_string() + user_id.to_string().as_str();
-    }
 
-    let token = TokenUser {
-        id: id.parse::<i64>().unwrap(),
-    };
-    let create_token = token.tokenusercreate(db.clone()).await;
-    Ok(HttpResponse::Ok().json(create_token))
+    let check = conn
+        .query(
+            "SELECT token FROM usertoken WHERE id = ?",
+            libsql::params![auth_id.clone()],
+        )
+        .await;
+
+    if let Some(row) = check.unwrap().next().await.unwrap() {
+        let token: String = row.get(0).unwrap();
+
+        if token == check_token {
+            if payload.username != None {
+                id = auth_id.to_string() + user_id.to_string().as_str() + id.as_str();
+            } else {
+                id = auth_id.to_string() + user_id.to_string().as_str();
+            }
+            let token = TokenUser {
+                id: id.parse::<i64>().unwrap(),
+            };
+            let create_token = token.tokenusercreate(db.clone()).await;
+
+            conn.execute(
+                "INSERT INTO createdtokens (id, token) VALUES (?, ?)",
+                libsql::params![auth_id, create_token.clone()],
+            )
+            .await;
+
+            Ok(HttpResponse::Ok().json(create_token))
+        } else {
+            Ok(HttpResponse::InternalServerError().json(" UnAuthorizated User"))
+        }
+    } else {
+        Ok(HttpResponse::BadRequest().json(" Token Not Found "))
+    }
 }
