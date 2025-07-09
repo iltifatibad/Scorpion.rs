@@ -52,4 +52,5 @@ pub struct TokenResponse {
 pub struct PersonalTokenSchema {
     pub id: i64,
     pub userid: i64,
+    pub username: Option<String>,
 }

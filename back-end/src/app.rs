@@ -199,8 +199,13 @@ pub async fn personaltokens(
         .unwrap();
     let auth_id = payload.id;
     let user_id = payload.userid;
+    let mut id = String::new();
+    if payload.username != None {
+        id = auth_id.to_string() + user_id.to_string().as_str() + id.as_str();
+    } else {
+        id = auth_id.to_string() + user_id.to_string().as_str();
+    }
 
-    let id = auth_id.to_string() + user_id;
     let token = TokenUser {
         id: id.parse::<i64>().unwrap(),
     };
