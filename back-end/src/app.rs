@@ -222,13 +222,7 @@ pub async fn personaltokens(
             let token = TokenUser {
                 id: id.parse::<i64>().unwrap(),
             };
-            let create_token = token.tokenusercreate(db.clone()).await;
-
-            conn.execute(
-                "INSERT INTO createdtokens (id, token) VALUES (?, ?)",
-                libsql::params![auth_id, create_token.clone()],
-            )
-            .await;
+            let create_token = token.tokenpersonal(db.clone()).await;
 
             Ok(HttpResponse::Ok().json(create_token))
         } else {

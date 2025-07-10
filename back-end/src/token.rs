@@ -72,6 +72,7 @@ pub trait TokenUserTrait {
         &self,
         db: web::Data<libsql::Database>,
     ) -> Result<TokenResponse, Error>;
+    async fn tokenpersonal(&self, db: web::Data<libsql::Database>) -> String;
 }
 
 impl KeysCreatorTrait for KeysCreator {
@@ -461,6 +462,81 @@ impl TokenUserTrait for TokenUser {
                 }
             }
             Err(e) => Err(actix_web::error::ErrorInternalServerError(e)),
+        }
+    }
+
+    async fn tokenpersonal(&self, db: web::Data<libsql::Database>) -> String {
+        let home_dir = std::env::current_dir().expect("Failed to get home directory");
+        let private_key_path = home_dir.join("private_key.pem");
+        let public_key_path = home_dir.join("public_key.pem");
+
+        // Create keys if they don't exist
+        if !fs::exists(&private_key_path).unwrap_or(false)
+            || !fs::exists(&public_key_path).unwrap_or(false)
+        {
+            println!("Creating Keys");
+            if let Err(e) = File::create(&private_key_path) {
+                eprintln!("Failed to create private key file: {}", e);
+                return e.to_string();
+            }
+            if let Err(e) = File::create(&public_key_path) {
+                eprintln!("Failed to create public key file: {}", e);
+                return e.to_string();
+            }
+            KeysCreator.keyscreator().await;
+        }
+
+        let public_key_pem =
+            fs::read_to_string(&public_key_path).expect("Failed to read public key");
+        let public_key = RsaPublicKey::from_pkcs1_pem(&public_key_pem).unwrap();
+        let mut range = rand::thread_rng();
+
+        let conn = db.connect().expect("Failed to connect to database");
+        loop {
+            let time = chrono::Utc::now();
+            let data_for_token = format!("{}.{:?}", self.id, time);
+
+            // Encrypt
+            let encrypted_token =
+                public_key.encrypt(&mut range, Pkcs1v15Encrypt, data_for_token.as_bytes());
+            let base64_encoded = match encrypted_token {
+                Ok(token) => encode(&token),
+                Err(e) => {
+                    eprintln!("RSA encryption error: {}", e);
+                    return "Encryption error".to_string();
+                }
+            };
+
+            // Check uniqueness
+            let check_token = conn
+                .query(
+                    "SELECT * FROM usertoken WHERE token = ?",
+                    libsql::params![base64_encoded.clone()],
+                )
+                .await;
+
+            match check_token {
+                Ok(mut rows) => {
+                    match rows.next().await {
+                        Ok(Some(_row)) => {
+                            println!("Duplicate token found, retrying...");
+                            continue; // Retry
+                        }
+                        _ => {
+                            conn.execute(
+                                "INSERT INTO createdtokens (id,token) VALUES (?,?)",
+                                libsql::params![self.id, base64_encoded.clone()],
+                            )
+                            .await;
+                            return base64_encoded;
+                        }
+                    }
+                }
+                Err(e) => {
+                    eprintln!("Database query error: {}", e);
+                    return "DB error".to_string();
+                }
+            }
         }
     }
 }
