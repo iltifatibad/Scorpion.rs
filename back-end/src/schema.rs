@@ -51,6 +51,5 @@ pub struct TokenResponse {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PersonalTokenSchema {
     pub id: i64,
-    pub userid: i64,
     pub username: Option<String>,
 }

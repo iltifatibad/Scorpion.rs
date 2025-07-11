@@ -200,7 +200,6 @@ pub async fn personaltokens(
         .to_str()
         .unwrap();
     let auth_id = payload.id;
-    let user_id = payload.userid;
     let mut id = String::new();
 
     let check = conn
@@ -215,9 +214,9 @@ pub async fn personaltokens(
 
         if token == check_token {
             if payload.username != None {
-                id = auth_id.to_string() + user_id.to_string().as_str() + id.as_str();
+                id = auth_id.to_string() + id.as_str();
             } else {
-                id = auth_id.to_string() + user_id.to_string().as_str();
+                id = auth_id.to_string();
             }
             let token = TokenUser {
                 id: id.parse::<i64>().unwrap(),

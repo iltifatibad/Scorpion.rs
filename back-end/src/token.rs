@@ -523,12 +523,55 @@ impl TokenUserTrait for TokenUser {
                             continue; // Retry
                         }
                         _ => {
-                            conn.execute(
-                                "INSERT INTO createdtokens (id,token) VALUES (?,?)",
-                                libsql::params![self.id, base64_encoded.clone()],
-                            )
-                            .await;
-                            return base64_encoded;
+                            let check_limit = conn
+                                .query(
+                                    "SELECT token_usage FROM limits WHERE id = ?",
+                                    libsql::params![self.id],
+                                )
+                                .await;
+
+                            match check_limit {
+                                Ok(mut rows) => {
+                                    if let Some(row) =
+                                        rows.next().await.expect(" Failed Read Data ...")
+                                    {
+                                        let token_usage: i64 = row.get(0).unwrap_or(0);
+                                        let updated_usage = token_usage + 1;
+                                        conn.execute(
+                                            "UPDATE limits SET token_usage = ? WHERE id = ?",
+                                            libsql::params![updated_usage, self.id],
+                                        )
+                                        .await;
+
+                                        conn.execute(
+                                            "INSERT INTO createdtokens (id,token) VALUES (?,?)",
+                                            libsql::params![self.id, base64_encoded.clone()],
+                                        )
+                                        .await;
+                                        return base64_encoded;
+                                    } else {
+                                        let result = conn.execute("INSERT INTO limits (id, token_usage, login_usage, signup_usage) VALUES (?, ?, ?, ?)", libsql::params![self.id, 1, 0, 0]).await;
+                                        println!(" Row Yoxdu .");
+                                        match result {
+                                            Ok(_) => {
+                                                conn.execute(
+                                            "INSERT INTO createdtokens (id,token) VALUES (?,?)",
+                                            libsql::params![self.id, base64_encoded.clone()],
+                                        )
+                                        .await;
+                                                return base64_encoded;
+                                            }
+                                            Err(e) => {
+                                                eprintln!("Error Occured While Inserting New Limit : {:?}", e);
+                                            }
+                                        }
+                                    }
+                                }
+                                Err(e) => {
+                                    // Database query error
+                                    eprintln!("Database errora: {}", e);
+                                }
+                            }
                         }
                     }
                 }
