@@ -1,8 +1,9 @@
 use crate::schema;
+use crate::smtp::*;
 use crate::{token::*, KeysPaths};
 use actix_multipart::Multipart;
 use actix_web::dev::HttpServiceFactory;
-use actix_web::{http, HttpMessage, HttpRequest};
+use actix_web::{body::to_bytes, http, HttpMessage, HttpRequest};
 use actix_web::{web, Error, HttpResponse};
 use chrono::Utc;
 use futures_util::{AsyncBufReadExt, StreamExt, TryFutureExt};
@@ -56,6 +57,7 @@ pub async fn create_user(
     };
 
     let token = tokenschema.tokencreate().await;
+    print!("SCHEMAAAAA {}", token);
 
     let registertime = Utc::now().to_string();
 
@@ -75,6 +77,30 @@ pub async fn create_user(
             100
         ],
     ).await;
+
+    let tfa = EmailRequest {
+        email: user.email.clone(),
+    };
+
+    let tfa_send = tfa.send_verification().await;
+
+    match tfa_send {
+        Ok(response) => {
+            // HTTP yanıtının gövdesini String olarak almaya çalış
+            let body = to_bytes(response.into_body()).await;
+            let body_str = match body {
+                Ok(bytes) => String::from_utf8(bytes.to_vec())
+                    .unwrap_or_else(|_| "Yanıt okunamadı".to_string()),
+                Err(_) => "Gövde alınamadı".to_string(),
+            };
+            println!("E-posta gönderim yanıtı: {}", body_str);
+            // İlerideki kodlara devam et
+        }
+        Err(e) => {
+            println!("E-posta gönderim hatası: {}", e);
+            // İlerideki kodlara devam et
+        }
+    }
 
     match result {
         Ok(_) => Ok(HttpResponse::Ok().json(token)),

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 const LogSign: React.FC = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -26,12 +26,16 @@ const LogSign: React.FC = () => {
     }));
   };
 
+  
+  
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const url = isLogin
       ? "http://127.0.0.1:8000/api/user/login"
       : "http://127.0.0.1:8000/api/user/create";
+
+      
 
     const payload = isLogin
       ? {
@@ -53,9 +57,9 @@ const LogSign: React.FC = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-
+      console.log("HTTP Durumu:", response.status, response.statusText);
       const result = await response.json();
-
+      console.log("Ham yanıt:", result);
       if (!response.ok) {
         console.log(result);
         setIsEmail(true);
@@ -67,9 +71,8 @@ const LogSign: React.FC = () => {
         }, 1000);
       } else {
         setTimeout(() => {
-          window.sessionStorage.setItem("id", result.id);
           window.sessionStorage.setItem("token", result.token);
-          window.location.href = "/";
+          window.location.href = "2FA";
         }, 1000);
       }
     } catch (error: any) {
@@ -316,7 +319,9 @@ const LogSign: React.FC = () => {
             </div>
           </div>
         )}
-      </div>
+
+
+             </div>
     </div>
   );
 };

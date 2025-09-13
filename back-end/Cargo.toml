@@ -31,3 +31,4 @@ random-string = "1.1.0"
 rsa = "0.9"
 pem = "1.0"
 openssl = "0.10"
+lettre = { version = "0.10", default-features = false, features = ["tokio1", "rustls-tls", "tokio1-rustls-tls", "builder", "smtp-transport"] }

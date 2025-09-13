@@ -1,8 +1,8 @@
 use actix_cors::Cors;
 use actix_web::{http, web, App, HttpServer};
 use dotenv::dotenv;
-
 pub mod schema;
+pub mod smtp;
 use crate::schema::*;
 use crate::usertoken::*;
 use token::*;
@@ -27,11 +27,11 @@ fn config_handler(config: &mut web::ServiceConfig) {
     let scope = web::scope("/api")
         .service(web::resource("/user/create").to(create_user))
         .service(web::resource("/user/login").to(login_user))
-        .service(web::resource("/user/get/data").to(get_data))
-        .service(web::resource("/account/createtoken").to(tokenuser))
-        .service(web::resource("/user/get/tokendata").to(tokenuserstatistics))
+        .service(web::resource("/user/get/data").to(get_data)) // Get Basic User Datas ( Id, Name, SurName, Email, Company, Plan )
+        .service(web::resource("/account/createtoken").to(tokenuser)) // Personal Token For Admin User. If u want a lot of tokens for ur users u should create first personal token .
+        .service(web::resource("/user/get/tokendata").to(tokenuserstatistics)) // It returns ur private token which created for create another tokens for ur users . It fetch with ur id for get token .
         .service(web::resource("/create/usertoken").to(createusertoken))
-        .service(web::resource("/create/token/user").to(personaltokens))
+        .service(web::resource("/create/token/user").to(personaltokens)) // It creates a personal tokens for ur users . Reqs : Priv Tokens As Auth, Id and UserName ( It must be different in every time )
         .wrap(cors);
     config.service(scope);
 }
