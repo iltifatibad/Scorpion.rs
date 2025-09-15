@@ -71,7 +71,7 @@ const LogSign: React.FC = () => {
         }, 1000);
       } else {
         setTimeout(() => {
-          window.sessionStorage.setItem("token", result.token);
+          window.sessionStorage.setItem("token", result);
           window.location.href = "2FA";
         }, 1000);
       }
