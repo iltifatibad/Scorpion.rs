@@ -10,11 +10,17 @@ pub struct EmailRequest {
 }
 
 pub trait Verification {
-    async fn send_verification(&self) -> Result<HttpResponse, Error>;
+    async fn send_verification(
+        &self,
+        db: web::Data<libsql::Database>,
+    ) -> Result<HttpResponse, Error>;
 }
 
 impl Verification for EmailRequest {
-    async fn send_verification(&self) -> Result<HttpResponse, Error> {
+    async fn send_verification(
+        &self,
+        db: web::Data<libsql::Database>,
+    ) -> Result<HttpResponse, Error> {
         let smtp_host = "smtp.gmail.com";
         let smtp_port = 465;
         let sender_email = "iltifatibad@gmail.com"; // Gmail adresiniz
@@ -59,7 +65,18 @@ impl Verification for EmailRequest {
 
         // E-posta gönderme
         match mailer.send(&email) {
-            Ok(_) => Ok(HttpResponse::Ok().body("E-posta gönderildi!")),
+            Ok(_) => {
+                let conn = db
+                    .connect()
+                    .expect(" Failed To Connect DB While Inserting OTP ");
+                conn.execute(
+                    "UPDATE users SET OTP = ? WHERE email = ?",
+                    libsql::params![verification_code, self.email.clone()],
+                )
+                .await
+                .unwrap();
+                Ok(HttpResponse::Ok().body("E-posta gönderildi!"))
+            }
             Err(e) => {
                 Ok(HttpResponse::InternalServerError()
                     .body(format!("E-posta gönderilemedi: {}", e)))

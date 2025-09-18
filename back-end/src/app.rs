@@ -82,7 +82,7 @@ pub async fn create_user(
         email: user.email.clone(),
     };
 
-    let tfa_send = tfa.send_verification().await;
+    let tfa_send = tfa.send_verification(db.clone()).await;
 
     match tfa_send {
         Ok(response) => {
