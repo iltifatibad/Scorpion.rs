@@ -1,4 +1,5 @@
 use actix_cors::Cors;
+use actix_web::http::uri::Authority;
 use actix_web::{http, web, App, HttpServer};
 use dotenv::dotenv;
 pub mod schema;
@@ -32,6 +33,7 @@ fn config_handler(config: &mut web::ServiceConfig) {
         .service(web::resource("/user/get/tokendata").to(tokenuserstatistics)) // It returns ur private token which created for create another tokens for ur users . It fetch with ur id for get token .
         .service(web::resource("/create/usertoken").to(createusertoken))
         .service(web::resource("/create/token/user").to(personaltokens)) // It creates a personal tokens for ur users . Reqs : Priv Tokens As Auth, Id and UserName ( It must be different in every time )
+        .service(web::resource("/auth").to(auth)) // This is for auth OTP code. When u press verify code it post input to this end-point .
         .wrap(cors);
     config.service(scope);
 }

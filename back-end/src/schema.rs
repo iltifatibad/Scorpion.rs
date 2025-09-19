@@ -53,3 +53,9 @@ pub struct PersonalTokenSchema {
     pub id: i64,
     pub username: Option<String>,
 }
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct OTP {
+    pub otp: i64,
+    pub id: i64,
+}

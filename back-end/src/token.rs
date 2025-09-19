@@ -1,3 +1,4 @@
+use crate::schema::TokenResponse;
 use actix_multipart::form::json;
 use actix_web::web::Form;
 use actix_web::{web, HttpResponseBuilder};
@@ -22,14 +23,12 @@ use shuttle_actix_web::ShuttleActixWeb;
 use shuttle_runtime::DbInput;
 use shuttle_runtime::SecretStore;
 use std::borrow::Borrow;
+use std::collections::HashMap;
 use std::fs;
 use std::fs::File;
 use std::io::{Read, Write};
 use std::string::ParseError;
 use std::time::SystemTime;
-
-use crate::schema::TokenResponse;
-
 #[derive(serde::Serialize)]
 pub struct TokenSchema {
     pub user_id: i32,
@@ -157,7 +156,11 @@ impl TokenCreate for TokenSchema {
                 return "Hata".to_string();
             }
         };
-        base64_encoded
+        let mut return_json: HashMap<i64, String> = HashMap::new();
+        return_json.insert("id", &self.user_id);
+        return_json.insert("token", base64_encoded);
+        // base64_encoded
+        return_json
     }
 }
 

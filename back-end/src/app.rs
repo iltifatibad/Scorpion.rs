@@ -7,6 +7,7 @@ use actix_web::{body::to_bytes, http, HttpMessage, HttpRequest};
 use actix_web::{web, Error, HttpResponse};
 use chrono::Utc;
 use futures_util::{AsyncBufReadExt, StreamExt, TryFutureExt};
+use libsql::ffi::libsql_api_routines;
 use libsql::ffi::SQLITE_OK_LOAD_PERMANENTLY;
 use libsql::Row;
 use rand::{self, Rng};
@@ -256,4 +257,36 @@ pub async fn personaltokens(
     } else {
         Ok(HttpResponse::BadRequest().json(" Token Not Found "))
     }
+}
+
+pub async fn auth(
+    otp: web::Json<OTP>,
+    db: web::Data<libsql::Database>,
+) -> Result<HttpResponse, Error> {
+    let conn = db
+        .connect()
+        .expect(" Failed To Connect To Db While Checking OTP ");
+    let check = conn
+        .query("SELECT OTP WHERE id = ? ", libsql::params![otp.id])
+        .await;
+    match check {
+        Ok(mut rows) => {
+            if let Some(return_otp) = rows.next().await.expect("A") {
+                let c_otp: i64 = return_otp.get(0).unwrap();
+                if c_otp == otp.otp {
+                    HttpResponse::Ok().finish()
+                } else {
+                    HttpResponse::BadRequest().finish()
+                }
+            } else {
+                println!(" Failed To Find OTP ");
+                HttpResponse::BadRequest().finish()
+            }
+        }
+        Err(e) => {
+            println!(" Error While Checking OTP {}", e);
+            HttpResponse::BadRequest().finish()
+        }
+    };
+    Ok(HttpResponse::Ok().finish())
 }
