@@ -17,6 +17,7 @@ const App: React.FC = () => {
     email: "",
     company: "",
     token: "",
+    tfa: "",
   });
 
   const userProfile = {
@@ -56,6 +57,12 @@ const App: React.FC = () => {
     }
   };
 
+  const handleButtonClickForTfa = () => {
+    if (userData.tfa === "Activate Profile") {
+      window.location.href = "/2FA";
+    }
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       const token = window.sessionStorage.getItem("token");
@@ -88,6 +95,7 @@ const App: React.FC = () => {
         email: result.email || "",
         company: result.company || "",
         token: "", // Tokenı boş bırakıyoruz, fetchStatistics içinde güncellenecek
+        tfa: result.tfa || "",
       });
 
       // Token istatistiklerini çek ve userData.token'ı güncelle
@@ -281,6 +289,20 @@ const App: React.FC = () => {
                       </div>
                     </div>
                   </div>
+
+                   <div className="bg-black mt-8 rounded-xl border border-red-900/30 hover:border-[#FF6B2B] transition-all duration-300">
+                    <div className="text-center ">
+                       <button className="w-full h-full bg-[#FF6B2B] hover:bg-[#e65a24] text-white font-bold py-5 rounded-xl transition-colors duration-300"
+                         onClick={handleButtonClickForTfa}>
+                                  {userData.tfa}
+                        </button>
+                    </div>
+                  </div>
+
+
+
+
+                
                 </div>
                 <div className="md:col-span-2">
                   <div className="bg-black p-8 rounded-xl border border-red-900/30 hover:border-[#FF6B2B] transition-all duration-300 mb-8">

@@ -130,7 +130,7 @@ pub async fn login_user(
 
     // Query the database for the user
     let query_result = conn.query(
-        "SELECT id, name, surname, email, password, token FROM users WHERE email = ? AND password = ?",
+        "SELECT id, name, surname, email, password, token, 2FA FROM users WHERE email = ? AND password = ?",
         libsql::params![user.email.clone(), user.password.clone()]
     ).await;
 
@@ -164,7 +164,7 @@ pub async fn get_data(
     let conn = db.connect().expect("Failed To Connect DataBase");
     let query = conn
         .query(
-            "SELECT id, name, surname, email, company, plan  FROM users WHERE token = ? ",
+            "SELECT id, name, surname, email, company, plan, tfa  FROM users WHERE token = ? ",
             libsql::params![token],
         )
         .await;
@@ -179,6 +179,7 @@ pub async fn get_data(
                     email: datas.get(3).unwrap(),
                     company: datas.get(4).unwrap(),
                     plan: datas.get(5).unwrap(),
+                    tfa: datas.get(6).unwrap(),
                 };
                 Ok(HttpResponse::Ok().json(data))
             } else {
