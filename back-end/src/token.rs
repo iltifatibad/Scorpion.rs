@@ -1,4 +1,4 @@
-use crate::schema::TokenResponse;
+use crate::schema::{Returntoken, TokenResponse};
 use actix_multipart::form::json;
 use actix_web::web::Form;
 use actix_web::{web, HttpResponseBuilder};
@@ -31,7 +31,7 @@ use std::string::ParseError;
 use std::time::SystemTime;
 #[derive(serde::Serialize)]
 pub struct TokenSchema {
-    pub user_id: i32,
+    pub user_id: i64,
     pub user_role: String,
     // pub priv_key_path: String,
     // pub pub_key_path: String,
@@ -57,7 +57,7 @@ pub trait KeysCreatorTrait {
 }
 
 pub trait TokenCreate {
-    async fn tokencreate(&self) -> String;
+    async fn tokencreate(&self) -> Result<Returntoken, String>;
 }
 
 pub trait TokenDecrypte {
@@ -109,7 +109,7 @@ impl KeysCreatorTrait for KeysCreator {
 }
 
 impl TokenCreate for TokenSchema {
-    async fn tokencreate(&self) -> String {
+    async fn tokencreate(&self) -> Result<Returntoken, String> {
         let time = chrono::Utc::now();
         let data_for_token = format!("{}.{}.{:?}", self.user_id, self.user_role, time);
 
@@ -128,7 +128,7 @@ impl TokenCreate for TokenSchema {
                 Ok(_) => {}
                 Err(e) => {
                     eprintln!("Failed to create private key file: {}", e);
-                    return e.to_string();
+                    return Err(e.to_string());
                 }
             };
 
@@ -136,7 +136,7 @@ impl TokenCreate for TokenSchema {
                 Ok(_) => {}
                 Err(e) => {
                     eprintln!("Failed to create public key file: {}", e);
-                    return e.to_string();
+                    return Err(e.to_string());
                 }
             };
 
@@ -153,14 +153,15 @@ impl TokenCreate for TokenSchema {
             Ok(token) => encode(&token),
             Err(e) => {
                 eprintln!("RSA encryption error: {}", e);
-                return "Hata".to_string();
+                return Err("Hata".to_string());
             }
         };
-        let mut return_json: HashMap<i64, String> = HashMap::new();
-        return_json.insert("id", &self.user_id);
-        return_json.insert("token", base64_encoded);
+        let tokid = Returntoken {
+            id: self.user_id,
+            token: base64_encoded,
+        };
+        Ok(tokid)
         // base64_encoded
-        return_json
     }
 }
 
@@ -208,7 +209,15 @@ impl TokenDecrypte for TokenDecrypteSchema {
                 // pub_key_path: self.pub_key_path.clone(),
             };
             let new_token = tokenschema.tokencreate().await;
-            println!("NEW TOKEN {}", new_token);
+            let token_value = match new_token {
+                Ok(token) => token.token, // Returntoken içindeki String alan
+                Err(e) => {
+                    // Hata durumunda istemciye hata mesajı döndür
+                    return Ok(HttpResponse::InternalServerError()
+                        .json(format!("Token oluşturma hatası: {}", e)));
+                }
+            };
+            println!("NEW TOKEN {}", token_value);
             let database_path = self.database.clone();
             let connect_database = database_path
                 .connect()
@@ -217,7 +226,7 @@ impl TokenDecrypte for TokenDecrypteSchema {
             let update_token = connect_database
                 .execute(
                     "UPDATE users set token = ? where id = ?",
-                    libsql::params![new_token.clone(), random_id.clone()],
+                    libsql::params![token_value.clone(), random_id.clone()],
                 )
                 .await;
 
@@ -281,7 +290,17 @@ impl TokenDecrypte for TokenDecrypteSchema {
                 //  pub_key_path: self.pub_key_path.clone(),
             };
             let new_token = tokenschema.tokencreate().await;
-            println!("NEW TOKEN {}", new_token);
+
+            let token_value = match new_token {
+                Ok(token) => token.token, // Returntoken içindeki String alan
+                Err(e) => {
+                    // Hata durumunda istemciye hata mesajı döndür
+                    return Ok(HttpResponse::InternalServerError()
+                        .json(format!("Token oluşturma hatası: {}", e)));
+                }
+            };
+
+            println!("NEW TOKEN {:?}", token_value);
             let database_path = self.database.clone();
             let connect_database = database_path
                 .connect()
@@ -290,7 +309,7 @@ impl TokenDecrypte for TokenDecrypteSchema {
             let update_token = connect_database
                 .execute(
                     "UPDATE users set token = ? where id = ?",
-                    libsql::params![new_token.clone(), random_id.clone()],
+                    libsql::params![token_value.clone(), random_id.clone()],
                 )
                 .await;
 

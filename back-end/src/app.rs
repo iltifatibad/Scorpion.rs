@@ -22,7 +22,7 @@ pub async fn create_user(
     db: web::Data<libsql::Database>,
     keys: web::Data<KeysPaths>,
 ) -> Result<HttpResponse, Error> {
-    let mut ranid: i32 = rand::thread_rng().gen();
+    let mut ranid: i64 = rand::thread_rng().gen();
     let conn = db.connect().expect("Hello");
 
     // Check if user with generated ID already exists
@@ -58,7 +58,16 @@ pub async fn create_user(
     };
 
     let token = tokenschema.tokencreate().await;
-    print!("SCHEMAAAAA {}", token);
+    let token_value = match token {
+        Ok(token) => token.token, // Returntoken içindeki String alan (örneğin token)
+        Err(e) => {
+            // Hata durumunda istemciye hata mesajı döndür
+            return Ok(
+                HttpResponse::InternalServerError().json(format!("Token oluşturma hatası: {}", e))
+            );
+        }
+    };
+    print!("SCHEMAAAAA {:?}", token_value);
 
     let registertime = Utc::now().to_string();
 
@@ -72,7 +81,7 @@ pub async fn create_user(
             user.company.clone(),
             "user",
             user.password.clone(),
-            token.clone(),
+            token_value.clone(),
             registertime,
             "free",
             100
@@ -104,7 +113,7 @@ pub async fn create_user(
     }
 
     match result {
-        Ok(_) => Ok(HttpResponse::Ok().json(token)),
+        Ok(_) => Ok(HttpResponse::Ok().json(token_value)),
         Err(e) => {
             eprintln!("Error occurred while inserting user: {:?}", e);
             Ok(HttpResponse::InternalServerError().json(format!("Error: {}", e)))
