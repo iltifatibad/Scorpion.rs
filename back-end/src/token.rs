@@ -29,9 +29,9 @@ use std::fs::File;
 use std::io::{Read, Write};
 use std::string::ParseError;
 use std::time::SystemTime;
-#[derive(serde::Serialize)]
+#[derive(serde::Serialize, Clone)]
 pub struct TokenSchema {
-    pub user_id: i64,
+    pub user_id: i32,
     pub user_role: String,
     // pub priv_key_path: String,
     // pub pub_key_path: String,
@@ -39,7 +39,7 @@ pub struct TokenSchema {
 
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct TokenUser {
-    pub id: i64,
+    pub id: i32,
 }
 
 #[derive(Debug)]

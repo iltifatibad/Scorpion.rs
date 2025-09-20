@@ -24,7 +24,7 @@ pub struct LoginUser {
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Returntoken {
-    pub id: i64,
+    pub id: i32,
     pub token: String,
 }
 
