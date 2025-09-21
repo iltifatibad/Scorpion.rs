@@ -42,10 +42,11 @@ const App: React.FC = () => {
 
   const handleButtonToken = async () => {
     const id = window.sessionStorage.getItem("id");
+    const token = window.sessionStorafe.getItem("token");
     if (!id) return;
 
     try {
-      const newToken = await createUserToken(id);
+      const newToken = await createUserToken(id,token);
       // Token hem generatedToken yerine userData.token olarak güncelleniyor
       setUserData((prev) => ({
         ...prev,
@@ -107,7 +108,7 @@ const App: React.FC = () => {
 
   const fetchStatistics = async () => {
     const id = window.sessionStorage.getItem("id");
-    if (!id) return;
+       if (!id) return;
 
     const statisticsResponse = await fetch(
       "http://127.0.0.1:8000/api/user/get/tokendata",
@@ -117,7 +118,7 @@ const App: React.FC = () => {
           "Content-Type": "application/json",
           Authorization: id,
         },
-      },
+             },
     );
 
     if (!statisticsResponse.ok) {

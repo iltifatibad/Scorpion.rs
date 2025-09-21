@@ -1,4 +1,4 @@
-export const createUserToken = async (id) => {
+export const createUserToken = async (id, token) => {
   const response = await fetch(
     "http://127.0.0.1:8000/api/account/createtoken",
     {
@@ -6,6 +6,7 @@ export const createUserToken = async (id) => {
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
+         Authorization: token,
       },
       body: JSON.stringify({
         id: Number(id),

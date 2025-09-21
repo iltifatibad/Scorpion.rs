@@ -193,16 +193,44 @@ pub async fn get_data(
 pub async fn tokenuser(
     data: web::Json<TokenUser>,
     db: web::Data<libsql::Database>,
+    req: HttpRequest,
 ) -> Result<HttpResponse, Error> {
-    let token = TokenUser {
-        id: data.id.clone(),
-    };
-    let create_token = token.tokenusercreate(db.clone()).await;
-    println!("{}", create_token);
-    let response = TokenResponse {
-        token: create_token,
-    };
-    return Ok(HttpResponse::Ok().json(response));
+    let conn = db
+        .connect()
+        .expect(" Failed To Connect DataBase While Get Token For Check ");
+
+    let check_token = req
+        .headers()
+        .get("authorization")
+        .unwrap()
+        .to_str()
+        .unwrap();
+
+    let check = conn
+        .query(
+            "SELECT token FROM users WHERE id = ?",
+            libsql::params![data.id.clone()],
+        )
+        .await;
+    if let Some(row) = check.unwrap().next().await.unwrap() {
+        let token: String = row.get(0).unwrap();
+        if token == check_token {
+            let token = TokenUser {
+                id: data.id.clone(),
+            };
+
+            let create_token = token.tokenusercreate(db.clone()).await;
+            println!("{}", create_token);
+            let response = TokenResponse {
+                token: create_token,
+            };
+            return Ok(HttpResponse::Ok().json(response));
+        } else {
+            Ok(HttpResponse::BadRequest().json(" InCorrect ID "))
+        }
+    } else {
+        Ok(HttpResponse::BadRequest().json(" Failed To Find Token "))
+    }
 }
 
 pub async fn tokenuserstatistics(
