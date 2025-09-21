@@ -34,6 +34,7 @@ fn config_handler(config: &mut web::ServiceConfig) {
         .service(web::resource("/create/usertoken").to(createusertoken))
         .service(web::resource("/create/token/user").to(personaltokens)) // It creates a personal tokens for ur users . Reqs : Priv Tokens As Auth, Id and UserName ( It must be different in every time )
         .service(web::resource("/auth").to(auth)) // This is for auth OTP code. When u press verify code it post input to this end-point .
+        .service(web::resource("/sendotp").to(sendotp)) // This is for sending otp code second time
         .wrap(cors);
     config.service(scope);
 }

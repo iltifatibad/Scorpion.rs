@@ -58,9 +58,27 @@ const App: React.FC = () => {
     }
   };
 
-  const handleButtonClickForTfa = () => {
+  const handleButtonClickForTfa = async () => {
+    sessionStorage.setItem("email", userData.email);
+    const email = window.sessionStorage.getItem("email");
+    const token = window.sessionStorage.getItem("token");
     if (userData.tfa === "Activate Profile") {
+      const sendOtp = await fetch(
+        "http://127.0.0.1:8000/api/sendotp",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: token,
+          },
+          body: JSON.stringify({ email: email }),
+        },
+      );
+
+      setTimeout(() => {
       window.location.href = "/2FA";
+    }, 1000);
+      // window.location.href = "/2FA";
     }
   };
 
@@ -68,8 +86,7 @@ const App: React.FC = () => {
     const fetchData = async () => {
       const token = window.sessionStorage.getItem("token");
       const id = window.sessionStorage.getItem("id");
-
-      if (!token) {
+            if (!token) {
         setTimeout(() => {
           window.location.href = "/";
         }, 10000);
@@ -101,9 +118,8 @@ const App: React.FC = () => {
 
       // Token istatistiklerini çek ve userData.token'ı güncelle
       await fetchStatistics();
-    };
-
-    fetchData();
+      };
+        fetchData();
   }, []);
 
   const fetchStatistics = async () => {

@@ -2,9 +2,10 @@ use actix_web::{post, web, App, Error, HttpResponse, HttpServer, Responder};
 use lettre::message::header::ContentType;
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{Message, SmtpTransport, Transport};
+use rand::Rng;
 use serde::{Deserialize, Serialize};
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Clone)]
 pub struct EmailRequest {
     pub email: String,
 }
@@ -29,7 +30,10 @@ impl Verification for EmailRequest {
         let receiver_email = self.email.clone();
 
         // Rastgele doğrulama kodu (örnek)
-        let verification_code = "123456"; // Gerçek uygulamada rastgele oluştur
+        let verification_code: String = (0..6)
+            .map(|_| rand::thread_rng().gen_range(0..=9).to_string())
+            .collect();
+        // Gerçek uygulamada rastgele oluştur
 
         // E-posta mesajı
         let email = match Message::builder()

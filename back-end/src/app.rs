@@ -346,3 +346,28 @@ pub async fn auth(
         }
     }
 }
+
+pub async fn sendotp(payload: web::Json<EmailRequest>, db: web::Data<libsql::Database>) -> String {
+    let tfa = EmailRequest {
+        email: payload.email.clone(),
+    };
+
+    let tfa_send = tfa.send_verification(db).await;
+
+    match tfa_send {
+        Ok(response) => {
+            let body = to_bytes(response.into_body()).await;
+            let body_str = match body {
+                Ok(bytes) => String::from_utf8(bytes.to_vec())
+                    .unwrap_or_else(|_| "Yanıt okunamadı".to_string()),
+                Err(_) => "Gövde alınamadı".to_string(),
+            };
+            println!("E-posta gönderim yanıtı: {}", body_str);
+            "Ok".to_string()
+        }
+        Err(e) => {
+            println!("E-posta gönderim hatası: {}", e);
+            "Ok".to_string()
+        }
+    }
+}
