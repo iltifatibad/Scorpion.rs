@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 const App: React.FC = () => {
   const [formData, setFormData] = useState({
-    verificationCode: "",
+    otp: "",
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -15,23 +15,28 @@ const App: React.FC = () => {
   };
 
   const handle2FAVerification = async (e: React.FormEvent<HTMLFormElement>) => {
+    let id = window.sessionStorage.getItem("id");
     e.preventDefault();
     try {
       const response = await fetch("http://127.0.0.1:8000/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: formData.verificationCode }),
+        body: JSON.stringify({ id: parseInt(id), otp: parseInt(formData.otp) }),
       });
 
-      const result = await response.json();
+      // const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message || "Verification failed, please try again");
+          console.error(" Incorrect OTP ");
+          // window.location.href = "/2FA";
+      } else {
+        
+     alert("2FA Verification Successful");
+      setFormData({ otp: "" });
+        window.location.href = "/Account";
       }
 
-      alert("2FA Verification Successful");
-      setFormData({ verificationCode: "" });
-    } catch (error: any) {
+     } catch (error: any) {
       alert(`Error: ${error.message}`);
     }
   };
@@ -69,9 +74,9 @@ const App: React.FC = () => {
         <form onSubmit={handle2FAVerification}>
           <input
             type="text"
-            name="verificationCode"
+            name="otp"
             placeholder="Enter 2FA code"
-            value={formData.verificationCode}
+            value={formData.otp}
             onChange={handleInputChange}
             className="w-full px-4 py-3 rounded-lg bg-zinc-800 text-white border border-zinc-700 focus:border-[#FF6B00] focus:outline-none transition-colors mb-6"
           />

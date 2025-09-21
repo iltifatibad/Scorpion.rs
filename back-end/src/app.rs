@@ -130,7 +130,7 @@ pub async fn login_user(
 
     // Query the database for the user
     let query_result = conn.query(
-        "SELECT id, name, surname, email, password, token, 2FA FROM users WHERE email = ? AND password = ?",
+        "SELECT id, name, surname, email, password, token, tfa FROM users WHERE email = ? AND password = ?",
         libsql::params![user.email.clone(), user.password.clone()]
     ).await;
 
@@ -208,23 +208,28 @@ pub async fn tokenuser(
 
     let check = conn
         .query(
-            "SELECT token FROM users WHERE id = ?",
+            "SELECT token,tfa FROM users WHERE id = ?",
             libsql::params![data.id.clone()],
         )
         .await;
     if let Some(row) = check.unwrap().next().await.unwrap() {
         let token: String = row.get(0).unwrap();
+        let tfa: String = row.get(1).unwrap();
         if token == check_token {
-            let token = TokenUser {
-                id: data.id.clone(),
-            };
+            if tfa == "Active".to_string() {
+                let token = TokenUser {
+                    id: data.id.clone(),
+                };
 
-            let create_token = token.tokenusercreate(db.clone()).await;
-            println!("{}", create_token);
-            let response = TokenResponse {
-                token: create_token,
-            };
-            return Ok(HttpResponse::Ok().json(response));
+                let create_token = token.tokenusercreate(db.clone()).await;
+                println!("{}", create_token);
+                let response = TokenResponse {
+                    token: create_token,
+                };
+                return Ok(HttpResponse::Ok().json(response));
+            } else {
+                Ok(HttpResponse::BadRequest().json(" Please Activate Account For Create Token "))
+            }
         } else {
             Ok(HttpResponse::BadRequest().json(" InCorrect ID "))
         }
@@ -305,26 +310,39 @@ pub async fn auth(
         .connect()
         .expect(" Failed To Connect To Db While Checking OTP ");
     let check = conn
-        .query("SELECT OTP WHERE id = ? ", libsql::params![otp.id])
+        .query(
+            "SELECT OTP FROM users WHERE id = ? ",
+            libsql::params![otp.id],
+        )
         .await;
     match check {
         Ok(mut rows) => {
             if let Some(return_otp) = rows.next().await.expect("A") {
                 let c_otp: i64 = return_otp.get(0).unwrap();
                 if c_otp == otp.otp {
-                    HttpResponse::Ok().finish()
+                    let query = conn
+                        .execute(
+                            "UPDATE users SET tfa = ? WHERE id = ?",
+                            libsql::params!["Active", otp.id],
+                        )
+                        .await;
+                    match query {
+                        Ok(_) => Ok(HttpResponse::Ok().finish()),
+                        Err(_) => {
+                            Ok(HttpResponse::BadRequest().json(" Failed To UpDate OTP Status "))
+                        }
+                    }
                 } else {
-                    HttpResponse::BadRequest().finish()
+                    Ok(HttpResponse::BadRequest().json(" OTP Code Isn't True "))
                 }
             } else {
                 println!(" Failed To Find OTP ");
-                HttpResponse::BadRequest().finish()
+                Ok(HttpResponse::BadRequest().finish())
             }
         }
         Err(e) => {
             println!(" Error While Checking OTP {}", e);
-            HttpResponse::BadRequest().finish()
+            Ok(HttpResponse::BadRequest().finish())
         }
-    };
-    Ok(HttpResponse::Ok().finish())
+    }
 }

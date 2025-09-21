@@ -42,7 +42,7 @@ const App: React.FC = () => {
 
   const handleButtonToken = async () => {
     const id = window.sessionStorage.getItem("id");
-    const token = window.sessionStorafe.getItem("token");
+    const token = window.sessionStorage.getItem("token");
     if (!id) return;
 
     try {
@@ -108,7 +108,7 @@ const App: React.FC = () => {
 
   const fetchStatistics = async () => {
     const id = window.sessionStorage.getItem("id");
-       if (!id) return;
+    if (!id) return;
 
     const statisticsResponse = await fetch(
       "http://127.0.0.1:8000/api/user/get/tokendata",
