@@ -42,8 +42,8 @@ const App: React.FC = () => {
       content: `
         <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">1. Create API Key</h3>
         <pre class="bg-gray-900 p-4 rounded-lg mb-6 hover:border-[#FF6B2B] hover:border transition-all duration-300">
-curl -X POST https://api.scorpion.rs/v1/keys \\
--H "Authorization: Bearer YOUR_TOKEN" \\
+curl -X POST https://api.scorpion.rs/keys \\
+-H "Authorization: YOUR_TOKEN" \\
 -d '{"name": "My API Key", "permissions": ["read", "write"]}'
         </pre>
 

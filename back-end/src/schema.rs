@@ -60,3 +60,9 @@ pub struct OTP {
     pub otp: i64,
     pub id: i64,
 }
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct TokenResult {
+    pub result: String,
+    pub data: String,
+}

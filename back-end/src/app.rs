@@ -291,9 +291,14 @@ pub async fn personaltokens(
             let token = TokenUser {
                 id: id.parse::<i32>().unwrap(),
             };
-            let create_token = token.tokenpersonal(db.clone()).await;
 
-            Ok(HttpResponse::Ok().json(create_token))
+            let create_token = token.tokenpersonal(db.clone()).await;
+            let token_result = TokenResult {
+                result: "Success".to_string(),
+                data: create_token,
+            };
+
+            Ok(HttpResponse::Ok().json(token_result))
         } else {
             Ok(HttpResponse::InternalServerError().json(" UnAuthorizated User"))
         }

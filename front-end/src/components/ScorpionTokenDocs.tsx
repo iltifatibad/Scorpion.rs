@@ -13,28 +13,34 @@ const TokenDocs: React.FC = () => {
     "quick-start": {
       title: "Quick Start",
       content: `
-        <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">1. Create API Key</h3>
+        <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">1. Make Request For Create A Token / Tokens For User / Users </h3>
         <pre class="bg-gray-900 p-4 rounded-lg mb-6 hover:border-[#FF6B2B] hover:border transition-all duration-300">
-curl -X POST https://api.scorpion.rs/v1/keys \\
--H "Authorization: Bearer YOUR_TOKEN" \\
--d '{"name": "My API Key", "permissions": ["read", "write"]}'
+curl -X POST https://www.scorpion.rs/api/create/token/user \\
+-H " Content-Type: application/json" \\
+-H " Authorization: YOUR_TOKEN " \\
+-d '{"id": " My ID ", " username ": " Username "}'
         </pre>
 
-        <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">2. Make Your First Request</h3>
+       
+        <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">2. Check Results</h3>
         <pre class="bg-gray-900 p-4 rounded-lg mb-6 hover:border-[#FF6B2B] hover:border transition-all duration-300">
-curl https://api.scorpion.rs/v1/data \\
--H "X-API-Key: YOUR_API_KEY"
-        </pre>
+// If Result Success       
 
-        <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">3. Check Results</h3>
-        <pre class="bg-gray-900 p-4 rounded-lg mb-6 hover:border-[#FF6B2B] hover:border transition-all duration-300">
 {
-  "status": "success",
-  "data": {
-    "message": "Your API connection was successful!"
-  }
+  "result": "Success",
+  "data": " Created Token For Ur User "
 }
+
+// If Result Isn't Success
+
+{
+  "result": "Error",
+  "data": " Error Message "
+}
+
         </pre>
+
+        
       `,
     },
     authentication: {
