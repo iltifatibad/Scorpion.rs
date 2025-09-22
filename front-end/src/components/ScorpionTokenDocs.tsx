@@ -47,9 +47,9 @@ curl -X POST https://www.scorpion.rs/api/create/token/user \\
       title: "Authentication",
       content: `
         <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">Token-Based Authentication</h3>
-        <p class="mb-4">The Scorpion.rs API uses JWT (JSON Web Tokens) for authentication. A valid token is required for each request.</p>
+        <p class="mb-4">The Scorpion.rs API uses own tokens for authentication. A valid token is required for each request.</p>
 
-        <h4 class="text-xl font-bold mb-2 hover:text-[#FF6B2B] transition-colors">Getting a Token</h4>
+        <h4 class="text-xl font-bold mb-2 hover:text-[#FF6B2B] transition-colors"> Authentication Token </h4>
         <pre class="bg-gray-900 p-4 rounded-lg mb-6 hover:border-[#FF6B2B] hover:border transition-all duration-300">
 POST /api/v1/auth/token
 Content-Type: application/json

@@ -376,3 +376,8 @@ pub async fn sendotp(payload: web::Json<EmailRequest>, db: web::Data<libsql::Dat
         }
     }
 }
+
+pub async fn auth_token(payload: web::Json<AuthToken>, db: web::Data<<libsql::Database>) -> Result<HttpResponse, Error> {
+
+    Ok(HttpResponse::Ok().finish())
+}
