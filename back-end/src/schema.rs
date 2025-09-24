@@ -67,7 +67,7 @@ pub struct TokenResult {
     pub data: String,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct AuthToken {
     pub id: i64,
     pub token: String,

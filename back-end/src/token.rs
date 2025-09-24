@@ -61,7 +61,7 @@ pub trait TokenCreate {
 }
 
 pub trait TokenDecrypte {
-    async fn decrypte(&self) -> Result<HttpResponse, Error>;
+    async fn decrypte(&self) -> String;
     async fn is_admin(&self) -> Result<HttpResponse, Error>;
 }
 
@@ -166,7 +166,7 @@ impl TokenCreate for TokenSchema {
 }
 
 impl TokenDecrypte for TokenDecrypteSchema {
-    async fn decrypte(&self) -> Result<HttpResponse, Error> {
+    async fn decrypte(&self) -> String {
         let token = self.token.clone();
         let decoded_token = decode(token);
         println!("Decoded Token {:?}", decoded_token.clone());
@@ -182,7 +182,7 @@ impl TokenDecrypte for TokenDecrypteSchema {
         let decrypted_data = private_key.decrypt(Pkcs1v15Encrypt, &decoded_token.unwrap());
         match &decrypted_data {
             Ok(data) => {}
-            Err(_) => return Ok(HttpResponse::BadRequest().json("Token decryption failed")),
+            Err(_) => return " Failed To Decrypte Token ".to_string(),
         }
         let data_for_check = match String::from_utf8(decrypted_data.unwrap()) {
             Ok(data) => data,
@@ -190,7 +190,7 @@ impl TokenDecrypte for TokenDecrypteSchema {
         };
         let parts_of_token: Vec<&str> = data_for_check.split(".").collect();
         if parts_of_token.len() < 2 {
-            return Ok(HttpResponse::Forbidden().json("False Token Type"));
+            return "False Token Type".to_string();
         }
         let (random_id, role, create_time) =
             (parts_of_token[0], parts_of_token[1], parts_of_token[2]);
@@ -213,8 +213,7 @@ impl TokenDecrypte for TokenDecrypteSchema {
                 Ok(token) => token.token, // Returntoken içindeki String alan
                 Err(e) => {
                     // Hata durumunda istemciye hata mesajı döndür
-                    return Ok(HttpResponse::InternalServerError()
-                        .json(format!("Token oluşturma hatası: {}", e)));
+                    return " Failed To Create New Token For UpDate Old Token ".to_string();
                 }
             };
             println!("NEW TOKEN {}", token_value);
@@ -232,16 +231,19 @@ impl TokenDecrypte for TokenDecrypteSchema {
 
             match update_token {
                 Ok(rows_affected) => {
+                    let formatted_data = format!(" Token Updated : {}", token_value);
                     // If the query was successful, you can use rows_affected to check how many rows were modified
-                    return Ok(HttpResponse::Ok().json("Token Updated"));
+                    return formatted_data;
                 }
                 Err(e) => {
                     // If an error occurred, handle the error here
-                    return Ok(HttpResponse::Ok().json("AAAAA"));
+                    return " Failed When UpDating Token".to_string();
                 }
             }
+        } else {
+            return " Token Verified ".to_string();
         }
-        Ok(HttpResponse::Ok().json("Token Decrypted AAAAA"))
+        // Ok(HttpResponse::Ok().json("Token Decrypted AAAAA"))
     }
 
     async fn is_admin(&self) -> Result<HttpResponse, Error> {

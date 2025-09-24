@@ -377,7 +377,65 @@ pub async fn sendotp(payload: web::Json<EmailRequest>, db: web::Data<libsql::Dat
     }
 }
 
-pub async fn auth_token(payload: web::Json<AuthToken>, db: web::Data<<libsql::Database>) -> Result<HttpResponse, Error> {
+pub async fn auth_token(
+    payload: web::Json<AuthToken>,
+    db: web::Data<libsql::Database>,
+) -> Result<HttpResponse, Error> {
+    let conn = db
+        .connect()
+        .expect(" Failed To Connect Database While Decrypting Token .");
 
-    Ok(HttpResponse::Ok().finish())
+    let query = conn
+        .query(
+            "SELECT token = ? FROM usertoken WHERE id = ?",
+            libsql::params![payload.token.clone(), payload.id],
+        )
+        .await;
+
+    match query {
+        Ok(mut rows) => {
+            if let Some(_) = rows.next().await.expect(" Fail ") {
+                let check_token = TokenDecrypteSchema {
+                    token: payload.token.clone(),
+                    database: db,
+                };
+
+                let result = check_token.decrypte().await;
+                if result == " Failed To Decrypte Token ".to_string() {
+                    let response = TokenResult {
+                        result: "Fail".to_string(),
+                        data: " Failed To Decrypte Token".to_string(),
+                    };
+
+                    return Ok(HttpResponse::BadRequest().json(response));
+                } else if result == "False Token Type".to_string() {
+                    let response = TokenResult {
+                        result: "Fail".to_string(),
+                        data: " False Token ".to_string(),
+                    };
+                    return Ok(HttpResponse::BadRequest().json(response));
+                } else if result.contains(" Token Updated : ") {
+                    let splitter = " Token Updated : ";
+                    let new_result = result
+                        .split_once(splitter)
+                        .map(|(_, after)| after.to_string())
+                        .unwrap_or_default();
+                    let response = TokenResult {
+                        result: "Succes. Token Experied And Updated".to_string(),
+                        data: new_result,
+                    };
+                    return Ok(HttpResponse::Ok().json(response));
+                } else {
+                    let response = TokenResult {
+                        result: "Succes. Token Verified".to_string(),
+                        data: "".to_string(),
+                    };
+                    return Ok(HttpResponse::Ok().json(response));
+                }
+            } else {
+                Ok(HttpResponse::BadRequest().json(" Invalid Token "))
+            }
+        }
+        Err(_) => Ok(HttpResponse::BadRequest().json(" Invalid Token ")),
+    }
 }
