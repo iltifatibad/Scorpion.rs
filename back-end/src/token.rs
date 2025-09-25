@@ -62,6 +62,7 @@ pub trait TokenCreate {
 
 pub trait TokenDecrypte {
     async fn decrypte(&self) -> String;
+    async fn decrypte_for_user(&self) -> String;
     async fn is_admin(&self) -> Result<HttpResponse, Error>;
 }
 
@@ -174,7 +175,6 @@ impl TokenDecrypte for TokenDecrypteSchema {
         let private_key_path = home_dir.join("private_key.pem");
         let public_key_path = home_dir.join("public_key.pem");
 
-        // let private_key_path = self.priv_key_path.clone();
         let private_key_pem =
             fs::read_to_string(private_key_path.clone()).expect("Failed to read private key");
         let private_key = RsaPrivateKey::from_pkcs1_pem(&private_key_pem).unwrap();
@@ -193,9 +193,10 @@ impl TokenDecrypte for TokenDecrypteSchema {
             return "False Token Type".to_string();
         }
         let (random_id, role, create_time) =
-            (parts_of_token[0], parts_of_token[1], parts_of_token[2]);
+            (parts_of_token[0], parts_of_token[2], parts_of_token[1]);
         let now = chrono::Utc::now();
         let format_now = format!("{}Z", create_time);
+        println!(" CREATE TIME : {}", create_time);
         let fixed_offset_datetime: DateTime<_> =
             DateTime::parse_from_str(&format_now, "%+").unwrap();
 
@@ -225,6 +226,86 @@ impl TokenDecrypte for TokenDecrypteSchema {
             let update_token = connect_database
                 .execute(
                     "UPDATE users set token = ? where id = ?",
+                    libsql::params![token_value.clone(), random_id.clone()],
+                )
+                .await;
+
+            match update_token {
+                Ok(rows_affected) => {
+                    let formatted_data = format!(" Token Updated : {}", token_value);
+                    // If the query was successful, you can use rows_affected to check how many rows were modified
+                    return formatted_data;
+                }
+                Err(e) => {
+                    // If an error occurred, handle the error here
+                    return " Failed When UpDating Token".to_string();
+                }
+            }
+        } else {
+            return " Token Verified ".to_string();
+        }
+        // Ok(HttpResponse::Ok().json("Token Decrypted AAAAA"))
+    }
+
+    async fn decrypte_for_user(&self) -> String {
+        let token = self.token.clone();
+        let decoded_token = decode(token);
+        println!("Decoded Token {:?}", decoded_token.clone());
+        let home_dir = std::env::current_dir().expect("Failed to get home directory");
+        let private_key_path = home_dir.join("private_key.pem");
+        let public_key_path = home_dir.join("public_key.pem");
+
+        let private_key_pem =
+            fs::read_to_string(private_key_path.clone()).expect("Failed to read private key");
+        let private_key = RsaPrivateKey::from_pkcs1_pem(&private_key_pem).unwrap();
+
+        let decrypted_data = private_key.decrypt(Pkcs1v15Encrypt, &decoded_token.unwrap());
+        match &decrypted_data {
+            Ok(data) => {}
+            Err(_) => return " Failed To Decrypte Token ".to_string(),
+        }
+        let data_for_check = match String::from_utf8(decrypted_data.unwrap()) {
+            Ok(data) => data,
+            Err(e) => e.to_string(),
+        };
+        let parts_of_token: Vec<&str> = data_for_check.split(".").collect();
+        if parts_of_token.len() < 2 {
+            return "False Token Type".to_string();
+        }
+        let (random_id, role, create_time) =
+            (parts_of_token[0], parts_of_token[2], parts_of_token[1]);
+        let now = chrono::Utc::now();
+        let format_now = format!("{}Z", create_time);
+        println!(" CREATE TIME : {}", create_time);
+        let fixed_offset_datetime: DateTime<_> =
+            DateTime::parse_from_str(&format_now, "%+").unwrap();
+
+        let str_to_datetime: DateTime<Utc> = fixed_offset_datetime.with_timezone(&Utc);
+        let duration = now - str_to_datetime;
+        if duration.num_hours() > 1 {
+            let tokenschema = TokenSchema {
+                user_id: random_id.parse().unwrap(),
+                user_role: "user".to_string(),
+                // priv_key_path: self.priv_key_path.clone(),
+                // pub_key_path: self.pub_key_path.clone(),
+            };
+            let new_token = tokenschema.tokencreate().await;
+            let token_value = match new_token {
+                Ok(token) => token.token, // Returntoken içindeki String alan
+                Err(e) => {
+                    // Hata durumunda istemciye hata mesajı döndür
+                    return " Failed To Create New Token For UpDate Old Token ".to_string();
+                }
+            };
+            println!("NEW TOKEN {}", token_value);
+            let database_path = self.database.clone();
+            let connect_database = database_path
+                .connect()
+                .expect("Failed To Connect DataBase )");
+
+            let update_token = connect_database
+                .execute(
+                    "UPDATE createdtokens set token = ? where id = ?",
                     libsql::params![token_value.clone(), random_id.clone()],
                 )
                 .await;

@@ -387,7 +387,7 @@ pub async fn auth_token(
 
     let query = conn
         .query(
-            "SELECT token = ? FROM usertoken WHERE id = ?",
+            "SELECT 1 FROM createdtokens WHERE token = ? AND id = ? LIMIT 1",
             libsql::params![payload.token.clone(), payload.id],
         )
         .await;
@@ -400,7 +400,7 @@ pub async fn auth_token(
                     database: db,
                 };
 
-                let result = check_token.decrypte().await;
+                let result = check_token.decrypte_for_user().await;
                 if result == " Failed To Decrypte Token ".to_string() {
                     let response = TokenResult {
                         result: "Fail".to_string(),
@@ -433,9 +433,9 @@ pub async fn auth_token(
                     return Ok(HttpResponse::Ok().json(response));
                 }
             } else {
-                Ok(HttpResponse::BadRequest().json(" Invalid Token "))
+                Ok(HttpResponse::BadRequest().json(" Invalid Tokenn "))
             }
         }
-        Err(_) => Ok(HttpResponse::BadRequest().json(" Invalid Token ")),
+        Err(_) => Ok(HttpResponse::BadRequest().json(" Failed To Find Token ")),
     }
 }
