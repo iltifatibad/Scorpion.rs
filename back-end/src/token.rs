@@ -249,7 +249,7 @@ impl TokenDecrypte for TokenDecrypteSchema {
 
     async fn decrypte_for_user(&self) -> String {
         let token = self.token.clone();
-        let decoded_token = decode(token);
+        let decoded_token = decode(token.clone());
         println!("Decoded Token {:?}", decoded_token.clone());
         let home_dir = std::env::current_dir().expect("Failed to get home directory");
         let private_key_path = home_dir.join("private_key.pem");
@@ -259,7 +259,7 @@ impl TokenDecrypte for TokenDecrypteSchema {
             fs::read_to_string(private_key_path.clone()).expect("Failed to read private key");
         let private_key = RsaPrivateKey::from_pkcs1_pem(&private_key_pem).unwrap();
 
-        let decrypted_data = private_key.decrypt(Pkcs1v15Encrypt, &decoded_token.unwrap());
+        let decrypted_data = private_key.decrypt(Pkcs1v15Encrypt, &decoded_token.clone().unwrap());
         match &decrypted_data {
             Ok(data) => {}
             Err(_) => return " Failed To Decrypte Token ".to_string(),
@@ -273,7 +273,7 @@ impl TokenDecrypte for TokenDecrypteSchema {
             return "False Token Type".to_string();
         }
         let (random_id, role, create_time) =
-            (parts_of_token[0], parts_of_token[2], parts_of_token[1]);
+            (parts_of_token[0], parts_of_token[1], parts_of_token[2]);
         let now = chrono::Utc::now();
         let format_now = format!("{}Z", create_time);
         println!(" CREATE TIME : {}", create_time);
@@ -305,8 +305,8 @@ impl TokenDecrypte for TokenDecrypteSchema {
 
             let update_token = connect_database
                 .execute(
-                    "UPDATE createdtokens set token = ? where id = ?",
-                    libsql::params![token_value.clone(), random_id.clone()],
+                    "UPDATE createdtokens set token = ? where id = ? and token = ?",
+                    libsql::params![token_value.clone(), random_id.clone(), token.clone()],
                 )
                 .await;
 

@@ -27,8 +27,8 @@ curl -X POST https://www.scorpion.rs/api/create/token/user \\
 // If Result Success       
 
 {
-  "result": "Success",
-  "data": " Created Token For Ur User "
+  "result": "Success.",
+  "data": " { Created Token } "
 }
 
 // If Result Isn't Success
@@ -51,13 +51,11 @@ curl -X POST https://www.scorpion.rs/api/create/token/user \\
 
         <h4 class="text-xl font-bold mb-2 hover:text-[#FF6B2B] transition-colors"> Authentication Token </h4>
         <pre class="bg-gray-900 p-4 rounded-lg mb-6 hover:border-[#FF6B2B] hover:border transition-all duration-300">
-POST /api/v1/auth/token
-Content-Type: application/json
+ curl -X POST http://127.0.0.1:8000/api/auth/token
+ -H "Content-Type: application/json"
+ -d '{ "id": { Your ID }, // Value Type Integrer
+       "token": " { User Token }" // Value Type String }'
 
-{
-  "username": "your_username",
-  "password": "your_password"
-}
         </pre>
 
         <h4 class="text-xl font-bold mb-2 hover:text-[#FF6B2B] transition-colors">Using the Token</h4>
