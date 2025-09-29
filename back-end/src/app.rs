@@ -161,6 +161,20 @@ pub async fn get_data(
         .unwrap()
         .to_str()
         .unwrap();
+
+    let check_token = TokenDecrypteSchema {
+        token: token.to_string(),
+        database: db.clone(),
+    };
+
+    let result = check_token.decrypte().await;
+
+    if result.contains(" Token Updated : ") || result.contains(" Token Verified ") {
+        println!(" TOKEN UPDATED GRINDER ")
+    } else {
+        return Ok(HttpResponse::BadRequest().finish());
+    }
+
     let conn = db.connect().expect("Failed To Connect DataBase");
     let query = conn
         .query(
@@ -250,6 +264,7 @@ pub async fn tokenuserstatistics(
         .unwrap()
         .parse::<i32>()
         .unwrap();
+
     let statistics = TokenUser { id: id.clone() };
 
     let value = statistics.tokengetstatistics(db).await?;

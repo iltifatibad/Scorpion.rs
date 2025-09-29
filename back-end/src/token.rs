@@ -193,7 +193,7 @@ impl TokenDecrypte for TokenDecrypteSchema {
             return "False Token Type".to_string();
         }
         let (random_id, role, create_time) =
-            (parts_of_token[0], parts_of_token[2], parts_of_token[1]);
+            (parts_of_token[0], parts_of_token[1], parts_of_token[2]);
         let now = chrono::Utc::now();
         let format_now = format!("{}Z", create_time);
         println!(" CREATE TIME : {}", create_time);
