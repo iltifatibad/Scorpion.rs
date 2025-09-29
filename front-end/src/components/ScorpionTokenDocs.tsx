@@ -15,10 +15,17 @@ const TokenDocs: React.FC = () => {
       content: `
         <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">1. Make Request For Create A Token / Tokens For User / Users </h3>
         <pre class="bg-gray-900 p-4 rounded-lg mb-6 hover:border-[#FF6B2B] hover:border transition-all duration-300">
-curl -X POST https://www.scorpion.rs/api/create/token/user \\
--H " Content-Type: application/json" \\
--H " Authorization: YOUR_TOKEN " \\
--d '{"id": " My ID ", " username ": " Username "}'
+curl -X POST https://www.scorpion.rs/api/create/token/user 
+-H " Content-Type: application/json" 
+-H " Authorization: YOUR_TOKEN " 
+-d '{"id": " { Your ID } ", " username ": " { Username } "}'
+
+// For geting ur ID check personal profile
+// ( Not : Don't Share ID With Others )
+//
+//              Value Types
+// ID : Integrer
+// Token : String
         </pre>
 
        
@@ -51,17 +58,42 @@ curl -X POST https://www.scorpion.rs/api/create/token/user \\
 
         <h4 class="text-xl font-bold mb-2 hover:text-[#FF6B2B] transition-colors"> Authentication Token </h4>
         <pre class="bg-gray-900 p-4 rounded-lg mb-6 hover:border-[#FF6B2B] hover:border transition-all duration-300">
- curl -X POST http://127.0.0.1:8000/api/auth/token
- -H "Content-Type: application/json"
- -d '{ "id": { Your ID }, // Value Type Integrer
-       "token": " { User Token }" // Value Type String }'
+curl -X POST http://127.0.0.1:8000/api/auth/token
+-H "Content-Type: application/json"
+-H "Authorization: YOUR_TOKEN"
+-d '{ "id": { Your ID }, "token": " { User Token } " }'
 
+// For Getting ID Check Personal Profile
+// ( Not : Don't Share ID With Others )
+//
+//              Value Types 
+// ID : Integrer
+// Token : String
         </pre>
 
-        <h4 class="text-xl font-bold mb-2 hover:text-[#FF6B2B] transition-colors">Using the Token</h4>
+        <h4 class="text-xl font-bold mb-2 hover:text-[#FF6B2B] transition-colors"> Check Result </h4>
         <pre class="bg-gray-900 p-4 rounded-lg mb-6 hover:border-[#FF6B2B] hover:border transition-all duration-300">
-GET /api/v1/protected-route
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+// If System Can't Decrypte Token
+{
+  "result": "Fail",
+  "data": "Failed To Decrypte Token"
+}
+// If Token Type Isn't True
+{
+  result: "Fail",
+  data: "False Token"
+}
+// If Token Is True But Experied
+{
+  result: "Succes. Token Experied And Updated",
+  data: "Token"
+}
+// If Token Successfuly Verified
+{
+  result: "Succes. Token Verified",
+  data: ""
+}
+
         </pre>
       `,
     },

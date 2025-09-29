@@ -379,11 +379,41 @@ pub async fn sendotp(payload: web::Json<EmailRequest>, db: web::Data<libsql::Dat
 
 pub async fn auth_token(
     payload: web::Json<AuthToken>,
+    req: HttpRequest,
     db: web::Data<libsql::Database>,
 ) -> Result<HttpResponse, Error> {
     let conn = db
         .connect()
         .expect(" Failed To Connect Database While Decrypting Token .");
+    let get_auth = req
+        .headers()
+        .get("authorization")
+        .unwrap()
+        .to_str()
+        .unwrap();
+
+    let query = conn
+        .query(
+            "SELECT id FROM usertoken WHERE token = ?",
+            libsql::params![get_auth],
+        )
+        .await;
+
+    match query {
+        Ok(mut row) => {
+            if let Some(data) = row.next().await.expect(" Failed To Read Data ") {
+                let id: i64 = data.get(0).unwrap();
+                if id == payload.id {
+                    println!("Okay")
+                } else {
+                    return Ok(HttpResponse::BadRequest().json(" UnAuthorizated Data "));
+                }
+            } else {
+                return Ok(HttpResponse::BadRequest().json(" False ID Or Token "));
+            }
+        }
+        Err(_) => return Ok(HttpResponse::BadRequest().json(" Can't Found Row ")),
+    }
 
     let query = conn
         .query(
