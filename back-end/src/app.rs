@@ -137,6 +137,13 @@ pub async fn login_user(
     match query_result {
         Ok(mut rows) => {
             if let Some(return_token) = rows.next().await.expect("B") {
+                let check_token = TokenDecrypteSchema {
+                    token: return_token.get(5).unwrap(),
+                    database: db.clone(),
+                };
+
+                check_token.decrypte().await;
+
                 let ret_token = Returntoken {
                     id: return_token.get(0).unwrap(),
                     token: return_token.get(5).unwrap(),
@@ -155,6 +162,7 @@ pub async fn get_data(
     db: web::Data<libsql::Database>,
     req: HttpRequest,
 ) -> Result<HttpResponse, Error> {
+    let mut token_status: bool = false;
     let token = req
         .headers()
         .get("authorization")
@@ -169,8 +177,15 @@ pub async fn get_data(
 
     let result = check_token.decrypte().await;
 
-    if result.contains(" Token Updated : ") || result.contains(" Token Verified ") {
-        println!(" TOKEN UPDATED GRINDER ")
+    if result.contains(" Token Updated : ") {
+        println!(" TOKEN UPDATED GRINDER ");
+        let new_token = result.split_once("Token Updated : ").unwrap().1.trim();
+        let response = TokenResponse {
+            token: new_token.to_string(),
+        };
+        return Ok(HttpResponse::Unauthorized().json(response));
+    } else if result.contains(" Token Verified ") {
+        println!(" Token Verified ");
     } else {
         return Ok(HttpResponse::BadRequest().finish());
     }

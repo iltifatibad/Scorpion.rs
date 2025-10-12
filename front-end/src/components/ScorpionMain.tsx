@@ -17,7 +17,9 @@ const MainPage: React.FC = () => {
     plan: "",
   });
   useEffect(() => {
+    
     const fetchdata = async () => {
+      
       if (window.sessionStorage.getItem("token") != null) {
         Token(true);
         const data = await fetch("http://127.0.0.1:8000/api/user/get/data", {
@@ -28,8 +30,20 @@ const MainPage: React.FC = () => {
           },
         });
 
-        const result = await data.json();
+        if (data.status == 401) {
+          const new_token = await data.json();
+          window.sessionStorage.setItem("token", new_token.token);
 
+          const data = await fetch("http://127.0.0.1:8000/api/user/get/data", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `${window.sessionStorage.getItem("token")}`,
+          },
+        });
+
+        const result = await data.json();
+             
         setUser({
           id: result.id || "",
           name: result.name || "",
@@ -38,7 +52,21 @@ const MainPage: React.FC = () => {
           company: result.company || "",
           plan: result.plan || "",
         });
-      }
+          
+        } else {
+          
+        const result = await data.json();
+        
+        setUser({
+          id: result.id || "",
+          name: result.name || "",
+          surname: result.surname || "",
+          email: result.email || "",
+          company: result.company || "",
+          plan: result.plan || "",
+        });
+        }
+              }
     };
     fetchdata();
   }, []);
