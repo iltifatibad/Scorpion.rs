@@ -16,61 +16,45 @@ const MainPage: React.FC = () => {
     company: "",
     plan: "",
   });
-  useEffect(() => {
-    
-    const fetchdata = async () => {
-      
-      if (window.sessionStorage.getItem("token") != null) {
-        Token(true);
-        const data = await fetch("http://127.0.0.1:8000/api/user/get/data", {
+ useEffect(() => {
+  const fetchdata = async () => {
+    if (window.sessionStorage.getItem("token") != null) {
+      Token(true);
+      let data = await fetch("http://127.0.0.1:8000/api/user/get/data", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `${window.sessionStorage.getItem("token")}`,
+        },
+      });
+      if (data.status == 401) {
+        const new_token = await data.json();
+        console.log(new_token.token)
+        window.sessionStorage.setItem("token", new_token.token);
+
+        data = await fetch("http://127.0.0.1:8000/api/user/get/data", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Authorization: `${window.sessionStorage.getItem("token")}`,
           },
         });
+      }
 
-        if (data.status == 401) {
-          const new_token = await data.json();
-          window.sessionStorage.setItem("token", new_token.token);
-
-          const data = await fetch("http://127.0.0.1:8000/api/user/get/data", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `${window.sessionStorage.getItem("token")}`,
-          },
-        });
-
-        const result = await data.json();
-             
-        setUser({
-          id: result.id || "",
-          name: result.name || "",
-          surname: result.surname || "",
-          email: result.email || "",
-          company: result.company || "",
-          plan: result.plan || "",
-        });
-          
-        } else {
-          
-        const result = await data.json();
-        
-        setUser({
-          id: result.id || "",
-          name: result.name || "",
-          surname: result.surname || "",
-          email: result.email || "",
-          company: result.company || "",
-          plan: result.plan || "",
-        });
-        }
-              }
-    };
-    fetchdata();
-  }, []);
-
+      const result = await data.json();
+           
+      setUser({
+        id: result.id || "",
+        name: result.name || "",
+        surname: result.surname || "",
+        email: result.email || "",
+        company: result.company || "",
+        plan: result.plan || "",
+      });
+    }
+  };
+  fetchdata();
+}, []);
   useEffect(() => {
     const chart = echarts.init(document.getElementById("apiChart"));
     const option = {

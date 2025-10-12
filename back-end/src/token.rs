@@ -202,7 +202,7 @@ impl TokenDecrypte for TokenDecrypteSchema {
 
         let str_to_datetime: DateTime<Utc> = fixed_offset_datetime.with_timezone(&Utc);
         let duration = now - str_to_datetime;
-        if duration.num_minutes() > 3 {
+        if duration.num_minutes() > 1 {
             let tokenschema = TokenSchema {
                 user_id: random_id.parse().unwrap(),
                 user_role: "user".to_string(),
