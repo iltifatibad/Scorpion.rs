@@ -137,9 +137,24 @@ const MainPage: React.FC = () => {
       {isMenuOpen && (
         <div className="fixed top-16 left-0 w-full bg-black/95 backdrop-blur-md z-40 md:hidden !block">
           <div className="flex flex-col items-center gap-4 py-6">
-            <button className="!rounded-button bg-gradient-to-r from-gray-800 to-gray-950 hover:from-gray-700 hover:to-gray-900 px-6 py-2 cursor-pointer whitespace-nowrap shadow-lg shadow-gray-900/20 border border-gray-900/30">
-              Login / Sign Up
-            </button>
+            // <button className="!rounded-button bg-gradient-to-r from-gray-800 to-gray-950 hover:from-gray-700 hover:to-gray-900 px-6 py-2 cursor-pointer whitespace-nowrap shadow-lg shadow-gray-900/20 border border-gray-900/30">
+            //   Login / Sign Up
+            // </button>
+            //
+            {!isToken ? (
+                <a href="LOS">
+                  <button className="!rounded-button bg-gradient-to-r from-gray-800 to-gray-950 hover:from-gray-700 hover:to-gray-900 px-6 py-2 cursor-pointer whitespace-nowrap shadow-lg shadow-gray-900/20 border border-gray-900/30">
+                    Login / SignUp
+                  </button>
+                </a>
+              ) : (
+                <a href="Account">
+                  <button className="!rounded-button bg-gradient-to-r from-gray-800 to-gray-950 hover:from-gray-700 hover:to-gray-900 px-6 py-2 cursor-pointer whitespace-nowrap shadow-lg shadow-gray-900/20 border border-gray-900/30">
+                    {User.name}
+                  </button>
+                </a>
+              )}
+
           </div>
         </div>
       )}
