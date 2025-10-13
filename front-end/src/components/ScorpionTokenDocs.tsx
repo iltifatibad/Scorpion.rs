@@ -58,7 +58,7 @@ curl -X POST https://www.scorpion.rs/api/create/token/user
 
         <h4 class="text-xl font-bold mb-2 hover:text-[#FF6B2B] transition-colors"> Authentication Token </h4>
         <pre class="bg-gray-900 p-4 rounded-lg mb-6 hover:border-[#FF6B2B] hover:border transition-all duration-300">
-curl -X POST http://127.0.0.1:8000/api/auth/token
+curl -X POST http://api.authub.tech/auth/token
 -H "Content-Type: application/json"
 -H "Authorization: YOUR_TOKEN"
 -d '{ "id": { Your ID }, "token": " { User Token } " }'

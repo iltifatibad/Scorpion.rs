@@ -25,7 +25,7 @@ impl Verification for EmailRequest {
         let smtp_host = "smtp.gmail.com";
         let smtp_port = 465;
         let sender_email = "iltifatibad@gmail.com"; // Gmail adresiniz
-        let smtp_password = "orsu uzjk ekdf figc".to_string();
+        let smtp_password = "eiou sghu lyuo kydj".to_string();
         println!("EMAIL : {}", self.email.clone());
         let receiver_email = self.email.clone();
 

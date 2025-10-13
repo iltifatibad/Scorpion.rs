@@ -175,8 +175,9 @@ pub async fn get_data(
         database: db.clone(),
     };
 
+    println!("TOKEN DECRIPTING .....");
     let result = check_token.decrypte().await;
-
+    println!("TOKEN DECRYPTED .....");
     if result.contains(" Token Updated : ") {
         println!(" TOKEN UPDATED GRINDER ");
         let new_token = result.split_once("Token Updated : ").unwrap().1.trim();
@@ -186,8 +187,8 @@ pub async fn get_data(
         return Ok(HttpResponse::Unauthorized().json(response));
     } else if result.contains(" Token Verified ") {
         println!(" Token Verified ");
-    } else {
-        return Ok(HttpResponse::BadRequest().finish());
+    } else if result.contains(" Failed To Decrypte Token ") {
+        return Ok(HttpResponse::BadRequest().json(" FAILED TO DECRYPTE TOKEN GRINDERRRRR "));
     }
 
     let conn = db.connect().expect("Failed To Connect DataBase");

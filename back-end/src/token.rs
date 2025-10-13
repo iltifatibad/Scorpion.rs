@@ -181,7 +181,9 @@ impl TokenDecrypte for TokenDecrypteSchema {
 
         let decrypted_data = private_key.decrypt(Pkcs1v15Encrypt, &decoded_token.unwrap());
         match &decrypted_data {
-            Ok(data) => {}
+            Ok(data) => {
+                println!("Decrypted TOKENNNNN {:?}", decrypted_data)
+            }
             Err(_) => return " Failed To Decrypte Token ".to_string(),
         }
         let data_for_check = match String::from_utf8(decrypted_data.unwrap()) {
