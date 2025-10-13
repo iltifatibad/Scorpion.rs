@@ -32,8 +32,8 @@ const LogSign: React.FC = () => {
     e.preventDefault();
 
     const url = isLogin
-      ? "http://127.0.0.1:8000/api/user/login"
-      : "http://127.0.0.1:8000/api/user/create";
+      ? "https://api.authub.tech/user/login"
+      : "https://api.authub.tech/user/create";
 
       
 
@@ -84,7 +84,7 @@ const LogSign: React.FC = () => {
   const handleForgotPassword = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
-      const response = await fetch("http:/127.0.0.1:8000/api/forgot", {
+      const response = await fetch("https://api.authub.tech/api/forgot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: formData.resetEmail }),

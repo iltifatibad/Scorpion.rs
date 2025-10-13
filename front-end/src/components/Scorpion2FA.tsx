@@ -18,7 +18,7 @@ const App: React.FC = () => {
     let id = window.sessionStorage.getItem("id");
     e.preventDefault();
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/auth", {
+      const response = await fetch("https://api.authub.tech/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: parseInt(id), otp: parseInt(formData.otp) }),

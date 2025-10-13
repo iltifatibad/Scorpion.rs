@@ -64,7 +64,7 @@ const App: React.FC = () => {
     const token = window.sessionStorage.getItem("token");
     if (userData.tfa === "Activate Profile") {
       const sendOtp = await fetch(
-        "http://127.0.0.1:8000/api/sendotp",
+        "https://api.authub.tech/sendotp",
         {
           method: "POST",
           headers: {
@@ -94,7 +94,7 @@ const App: React.FC = () => {
       }
 
       const dataResponse = await fetch(
-        "http://127.0.0.1:8000/api/user/get/data",
+        "https://api.authub.tech/user/get/data",
         {
           method: "POST",
           headers: {
@@ -127,7 +127,7 @@ const App: React.FC = () => {
     if (!id) return;
 
     const statisticsResponse = await fetch(
-      "http://127.0.0.1:8000/api/user/get/tokendata",
+      "https://api.authub.tech/user/get/tokendata",
       {
         method: "POST",
         headers: {
