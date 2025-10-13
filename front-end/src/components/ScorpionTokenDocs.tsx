@@ -15,7 +15,7 @@ const TokenDocs: React.FC = () => {
       content: `
         <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">1. Make Request For Create A Token / Tokens For User / Users </h3>
         <pre class="bg-gray-900 p-4 rounded-lg mb-6 hover:border-[#FF6B2B] hover:border transition-all duration-300">
-curl -X POST https://www.scorpion.rs/api/create/token/user 
+curl -X POST https://api.authub.com/create/token/user 
 -H " Content-Type: application/json" 
 -H " Authorization: YOUR_TOKEN " 
 -d '{"id": " { Your ID } ", " username ": " { Username } "}'
@@ -180,14 +180,9 @@ curl -X POST http://api.authub.tech/auth/token
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           {/* Logo ve Başlık */}
           <div className="flex items-center gap-2">
-            <img
-              src="https://public.readdy.ai/ai/img_res/4347aebf464a7288bb9b5e0791344110.jpg"
-              alt="Scorpion Logo"
-              className="w-12 h-12 object-cover"
-            />
             <a href="/">
               <span className="text-2xl font-bold text-orange-500">
-                Scorpion.rs
+                Authub.tech
               </span>
             </a>
           </div>
