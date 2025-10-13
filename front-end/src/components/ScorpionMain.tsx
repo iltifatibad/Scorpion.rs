@@ -323,102 +323,93 @@ const MainPage: React.FC = () => {
       </section>
       {/* Footer */}
       <footer className="bg-black/80 py-12 px-4 border-t border-red-900/30">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-4 gap-8">
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <img
-                src="/logo.png"
-                alt="Authub Logo"
-                className="w-9 h-9 object-cover"
-              />
-              <span className="text-xl font-bold text-orange-500">
-                 Authub.tech
-              </span>
-            </div>
-            <p className="text-gray-400">
-              Modern And Secure API Management System.
-            </p>
-          </div>
-          <div>
-            <h4 className="text-lg font-bold mb-4">Services</h4>
-            <ul className="space-y-2 text-gray-400">
-              <li>
-                <a
-                  href="#"
-                  className="hover:text-gray-600 transition-colors cursor-pointer"
-                >
-                  Token Service
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#"
-                  className="hover:text-gray-600 transition-colors cursor-pointer"
-                >
-                  Login Service
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#"
-                  className="hover:text-gray-600 transition-colors cursor-pointer"
-                >
-                  SignUp Service
-                </a>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="text-lg font-bold mb-4">Contact</h4>
-            <ul className="space-y-2 text-gray-400">
-              <li>
-                <i className="fas fa-envelope mr-2"></i>contact@authub.tech
-              </li>
-              <li>
-                <i className="fas fa-map-marker-alt mr-2"></i>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="text-lg font-bold mb-4">Social Media</h4>
-
-            <div className="flex gap-4">
-              {/*
-              <a
-                href="#"
-                className="flex items-center gap-2 text-2xl hover:text-gray-600 transition-colors cursor-pointer"
-              >
-                <SlSocialTwitter />
-                Twitter
-                <i className="fab fa-twitter"></i>
-              </a> */}
-            </div>
-            {/*
-            <a
-              href="#"
-              className="flex items-center gap-2 text-2xl hover:text-gray-600 transition-colors cursor-pointer"
-            >
-              <TiSocialGithub />
-              Github
-              <i className="fab fa-twitter"></i>
-            </a> */}
-
-            <div>
-            <a
-              href="www.linkedin.com/company/authub/"
-              className="flex items-center gap-2 text-2xl hover:text-gray-600 transition-colors cursor-pointer"
-            >
-              <TiSocialLinkedin />
-              LinkedIn
-              <i className="fab fa-twitter"></i>
-            </a>
-          </div>
-          </div>
-        </div>
-        <div className="max-w-7xl mx-auto mt-8 pt-8 border-t border-gray-800 text-center text-gray-400">
-          <p>&copy; 2025 Authub.tech All rights reserved.</p>
-        </div>
-      </footer>
+  <div className="max-w-7xl mx-auto grid md:grid-cols-4 gap-8">
+    <div>
+      <div className="flex items-center gap-2 mb-4">
+        <img
+          src="/logo.png"
+          alt="Authub Logo"
+          className="w-9 h-9 object-cover"
+        />
+        <span className="text-xl font-bold text-orange-500">
+          Authub.tech
+        </span>
+      </div>
+      <p className="text-gray-400">
+        Modern And Secure API Management System.
+      </p>
+    </div>
+    <div>
+      <h4 className="text-lg font-bold mb-4">Services</h4>
+      <ul className="space-y-2 text-gray-400">
+        <li>
+          <a
+            href="#"
+            className="hover:text-gray-600 transition-colors cursor-pointer"
+          >
+            Token Service
+          </a>
+        </li>
+        <li>
+          <a
+            href="#"
+            className="hover:text-gray-600 transition-colors cursor-pointer"
+          >
+            Login Service
+          </a>
+        </li>
+        <li>
+          <a
+            href="#"
+            className="hover:text-gray-600 transition-colors cursor-pointer"
+          >
+            SignUp Service
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div>
+      <h4 className="text-lg font-bold mb-4">Contact</h4>
+      <ul className="space-y-2 text-gray-400">
+        <li>
+          <a href="mailto:contact@authub.tech" className="hover:text-gray-600 transition-colors cursor-pointer">
+            <i className="fas fa-envelope mr-2"></i>contact@authub.tech
+          </a>
+        </li>
+        <li>
+          <i className="fas fa-map-marker-alt mr-2"></i>
+          <span>Your Location Here</span> {/* Add actual location text if available */}
+        </li>
+      </ul>
+    </div>
+    <div>
+      <h4 className="text-lg font-bold mb-4">Social Media</h4>
+      <div className="flex gap-4">
+        <a
+          href="https://www.linkedin.com/company/authub/"
+          className="flex items-center gap-2 text-2xl hover:text-gray-600 transition-colors cursor-pointer"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <TiSocialLinkedin />
+          LinkedIn
+        </a>
+        <a
+          href="https://twitter.com/authub" {/* Replace with actual Twitter handle URL */}
+          className="flex items-center gap-2 text-2xl hover:text-gray-600 transition-colors cursor-pointer"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <i className="fab fa-twitter"></i>
+          Twitter
+        </a>
+      </div>
+    </div>
+  </div>
+  <div className="max-w-7xl mx-auto mt-8 pt-8 border-t border-gray-800 text-center text-gray-400">
+    <p>&copy; 2025 Authub.tech All rights reserved.</p>
+  </div>
+</footer>
     </div>
   );
 };
