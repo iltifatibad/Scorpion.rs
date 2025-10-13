@@ -376,11 +376,7 @@ const MainPage: React.FC = () => {
             <i className="fas fa-envelope mr-2"></i>contact@authub.tech
           </a>
         </li>
-        <li>
-          <i className="fas fa-map-marker-alt mr-2"></i>
-          <span>Your Location Here</span> {/* Add actual location text if available */}
-        </li>
-      </ul>
+       </ul>
     </div>
     <div>
       <h4 className="text-lg font-bold mb-4">Social Media</h4>
