@@ -1,6 +1,6 @@
 export const createUserToken = async (id, token) => {
   const response = await fetch(
-    "http://127.0.0.1:8000/api/account/createtoken",
+    "https://api.authub.tech/account/createtoken",
     {
       method: "POST",
       headers: {
