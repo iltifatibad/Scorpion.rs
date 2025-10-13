@@ -161,7 +161,7 @@ const MainPage: React.FC = () => {
             Secure API Management
           </h1>
           <p className="text-xl md:text-2xl mb-12 text-gray-300 max-w-3xl mx-auto">
-            Welcome to Scorpion.rs for modern and secure API token management.
+            Welcome to Authub.tech for modern and secure API token management.
             We offer the best solution for your projects.
           </p>
         </div>
@@ -327,8 +327,8 @@ const MainPage: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 mb-4">
               <img
-                src="https://public.readdy.ai/ai/img_res/df13576421dc1cb8245dadad4ee61267.jpg"
-                alt="Scorpion Logo"
+                src="/logo.png"
+                alt="Authub Logo"
                 className="w-9 h-9 object-cover"
               />
               <span className="text-xl font-bold text-orange-500">
