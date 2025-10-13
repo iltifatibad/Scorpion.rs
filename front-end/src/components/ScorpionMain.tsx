@@ -96,7 +96,7 @@ const MainPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2">
             <img
-              src="https://public.readdy.ai/ai/img_res/4347aebf464a7288bb9b5e0791344110.jpg"
+              src="../../public/logo.png"
               alt="Scorpion Logo"
               className="w-12 h-12 object-cover"
             />
