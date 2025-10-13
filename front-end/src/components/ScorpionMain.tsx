@@ -394,15 +394,6 @@ const MainPage: React.FC = () => {
           <TiSocialLinkedin />
           LinkedIn
         </a>
-        <a
-          href="https://twitter.com/authub"
-          className="flex items-center gap-2 text-2xl hover:text-gray-600 transition-colors cursor-pointer"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <i className="fab fa-twitter"></i>
-          Twitter
-        </a>
       </div>
     </div>
   </div>
