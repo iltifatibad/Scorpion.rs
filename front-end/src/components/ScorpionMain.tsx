@@ -372,7 +372,7 @@ const MainPage: React.FC = () => {
             <h4 className="text-lg font-bold mb-4">Contact</h4>
             <ul className="space-y-2 text-gray-400">
               <li>
-                <i className="fas fa-envelope mr-2"></i>contact@scorpion.rs
+                <i className="fas fa-envelope mr-2"></i>contact@authub.tech
               </li>
               <li>
                 <i className="fas fa-map-marker-alt mr-2"></i>
@@ -403,6 +403,7 @@ const MainPage: React.FC = () => {
               <i className="fab fa-twitter"></i>
             </a> */}
 
+            <div>
             <a
               href="www.linkedin.com/company/authub/"
               className="flex items-center gap-2 text-2xl hover:text-gray-600 transition-colors cursor-pointer"
@@ -412,9 +413,10 @@ const MainPage: React.FC = () => {
               <i className="fab fa-twitter"></i>
             </a>
           </div>
+          </div>
         </div>
         <div className="max-w-7xl mx-auto mt-8 pt-8 border-t border-gray-800 text-center text-gray-400">
-          <p>&copy; 2025 Scorpion.rs. All rights reserved.</p>
+          <p>&copy; 2025 Authub.tech All rights reserved.</p>
         </div>
       </footer>
     </div>
