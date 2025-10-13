@@ -102,7 +102,7 @@ const MainPage: React.FC = () => {
             />
             <a href="/">
               <span className="text-2xl font-bold text-orange-500">
-                Scorpion.rs
+                Authub.tech
               </span>
             </a>
           </div>
