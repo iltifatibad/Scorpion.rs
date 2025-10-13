@@ -22,7 +22,8 @@ use std::io::{Read, Write};
 
 fn config_handler(config: &mut web::ServiceConfig) {
     let cors = Cors::default()
-        .allowed_origin("http://localhost:5173")
+        .allowed_origin("https://www.authub.tech")
+        .allowed_origin("https://api.authub.tech")
         .allowed_methods(vec!["GET", "POST"])
         .allowed_headers(vec!["Content-Type", "Authorization"]);
     let scope = web::scope("")

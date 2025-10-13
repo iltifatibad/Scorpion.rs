@@ -20,7 +20,7 @@ const MainPage: React.FC = () => {
   const fetchdata = async () => {
     if (window.sessionStorage.getItem("token") != null) {
       Token(true);
-      let data = await fetch("https://api.authub.com/user/get/data", {
+      let data = await fetch("https://api.authub.tech/user/get/data", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
