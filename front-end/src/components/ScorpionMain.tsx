@@ -332,7 +332,7 @@ const MainPage: React.FC = () => {
                 className="w-9 h-9 object-cover"
               />
               <span className="text-xl font-bold text-orange-500">
-                Scorpion.rs
+                 Authub.tech
               </span>
             </div>
             <p className="text-gray-400">
@@ -383,6 +383,7 @@ const MainPage: React.FC = () => {
             <h4 className="text-lg font-bold mb-4">Social Media</h4>
 
             <div className="flex gap-4">
+              {/*
               <a
                 href="#"
                 className="flex items-center gap-2 text-2xl hover:text-gray-600 transition-colors cursor-pointer"
@@ -400,10 +401,10 @@ const MainPage: React.FC = () => {
               <TiSocialGithub />
               Github
               <i className="fab fa-twitter"></i>
-            </a>
+            </a> */}
 
             <a
-              href="#"
+              href="www.linkedin.com/company/authub/"
               className="flex items-center gap-2 text-2xl hover:text-gray-600 transition-colors cursor-pointer"
             >
               <TiSocialLinkedin />
