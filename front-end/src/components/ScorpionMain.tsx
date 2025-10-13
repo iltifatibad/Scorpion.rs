@@ -391,9 +391,9 @@ const MainPage: React.FC = () => {
                 <SlSocialTwitter />
                 Twitter
                 <i className="fab fa-twitter"></i>
-              </a>
+              </a> */}
             </div>
-
+            {/*
             <a
               href="#"
               className="flex items-center gap-2 text-2xl hover:text-gray-600 transition-colors cursor-pointer"
