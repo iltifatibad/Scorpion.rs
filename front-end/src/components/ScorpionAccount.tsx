@@ -243,7 +243,7 @@ const App: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center space-x-8">
             <h1 className="text-2xl font-bold bg-gradient-to-r from-[#FF6B2B] to-[#1B2735] text-transparent bg-clip-text">
-              <a href="/">Scorpion Analytics</a>
+              <a href="/">Authub Analytics</a>
             </h1>
             <div className="space-x-4">
               <button

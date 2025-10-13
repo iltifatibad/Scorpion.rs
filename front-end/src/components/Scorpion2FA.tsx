@@ -53,7 +53,7 @@ const App: React.FC = () => {
             />
             <Link to="/">
               <span className="text-2xl font-bold text-orange-500">
-                Scorpion.rs
+                Authub.tech
               </span>
             </Link>
           </div>
