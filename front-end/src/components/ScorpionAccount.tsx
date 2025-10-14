@@ -23,11 +23,11 @@ const App: React.FC = () => {
   const userProfile = {
     apiUsage: {
       today: {
-        "Data API": 2345,
-        "Analytics API": 1567,
-        "Auth API": 890,
+        "Token API": 2345,
+        "Login API": 1567,
+        "SignUp API": 890,
       },
-      thisWeek: {
+     {/* thisWeek: {
         "Data API": 15678,
         "Analytics API": 9876,
         "Auth API": 5432,
@@ -36,7 +36,7 @@ const App: React.FC = () => {
         "Data API": 45678,
         "Analytics API": 34567,
         "Auth API": 23456,
-      },
+      }, */}
     },
   };
 
@@ -201,7 +201,7 @@ const App: React.FC = () => {
         },
         xAxis: {
           type: "category",
-          data: ["Data API", "Analytics API", "Auth API"],
+          data: ["Token API", "Login API", "SignUp API"],
           axisLabel: {
             color: "#fff",
           },
@@ -219,7 +219,7 @@ const App: React.FC = () => {
             data: [2345, 1567, 890],
             color: "#FF6B2B",
           },
-          {
+          {/* {
             name: "This Week",
             type: "bar",
             data: [15678, 9876, 5432],
@@ -230,7 +230,7 @@ const App: React.FC = () => {
             type: "bar",
             data: [45678, 34567, 23456],
             color: "#7F1D1D",
-          },
+          }, */}
         ],
       };
       usageChart.setOption(usageOption);
