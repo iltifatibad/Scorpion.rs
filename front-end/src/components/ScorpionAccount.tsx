@@ -27,16 +27,16 @@ const App: React.FC = () => {
         "Login API": 1567,
         "SignUp API": 890,
       },
-     {/* thisWeek: {
-        "Data API": 15678,
-        "Analytics API": 9876,
-        "Auth API": 5432,
-      },
-      thisMonth: {
-        "Data API": 45678,
-        "Analytics API": 34567,
-        "Auth API": 23456,
-      }, */}
+      // thisWeek: {
+      //   "Data API": 15678,
+      //   "Analytics API": 9876,
+      //   "Auth API": 5432,
+      // },
+      // thisMonth: {
+      //   "Data API": 45678,
+      //   "Analytics API": 34567,
+      //   "Auth API": 23456,
+      // },
     },
   };
 
