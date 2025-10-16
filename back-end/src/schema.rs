@@ -37,6 +37,7 @@ pub struct Userdata {
     pub company: String,
     pub plan: String,
     pub tfa: String,
+    pub tokenusage: i64,
 }
 
 #[derive(Debug, Deserialize, Serialize)]

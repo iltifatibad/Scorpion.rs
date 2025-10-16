@@ -18,17 +18,10 @@ const App: React.FC = () => {
     company: "",
     token: "",
     tfa: "",
+    tokenusage: 0,
   });
 
-  const userProfile = {
-    apiUsage: {
-      today: {
-        "Token API": 2345,
-        "Login API": 1567,
-        "SignUp API": 890,
-      },
-    },
-  };
+  
 
   const handleButtonToken = async () => {
     const id = window.sessionStorage.getItem("id");
@@ -104,6 +97,7 @@ const App: React.FC = () => {
         company: result.company || "",
         token: "", // Tokenı boş bırakıyoruz, fetchStatistics içinde güncellenecek
         tfa: result.tfa || "",
+        tokenusage: result.tokenusage,
       });
 
       // Token istatistiklerini çek ve userData.token'ı güncelle
@@ -111,6 +105,27 @@ const App: React.FC = () => {
       };
         fetchData();
   }, []);
+
+  
+  const userProfile = {
+    apiUsage: {
+      today: {
+        "Data API": userData.tokenusage,
+        "Analytics API": 0,
+        "Auth API": 0,
+      },
+      // thisWeek: {
+      //   "Data API": 15678,
+      //   "Analytics API": 9876,
+      //   "Auth API": 5432,
+      // },
+      // thisMonth: {
+      //   "Data API": 45678,
+      //   "Analytics API": 34567,
+      //   "Auth API": 23456,
+      // },
+    },
+  };
 
   const fetchStatistics = async () => {
     const id = window.sessionStorage.getItem("id");
@@ -206,26 +221,26 @@ const App: React.FC = () => {
           {
             name: "Today",
             type: "bar",
-            data: [2345, 1567, 890],
+            data: [userData.tokenusage, 0, 0],
             color: "#FF6B2B",
           },
-          {/* {
+         {/* {
             name: "This Week",
             type: "bar",
-            data: [15678, 9876, 5432],
+            data: [0, 0, 0],
             color: "#0B4F6C",
           },
           {
             name: "This Month",
             type: "bar",
-            data: [45678, 34567, 23456],
+            data: [0, 0, 0],
             color: "#7F1D1D",
           }, */}
         ],
       };
       usageChart.setOption(usageOption);
     }
-  }, [currentView]);
+  }, [currentView, userData.tokenusage]);
 
   return (
     <div className="min-h-screen bg-black text-white relative overflow-hidden">
@@ -337,7 +352,7 @@ const App: React.FC = () => {
                         )}
                       </div>
                     </div>
-                    <div className="bg-black p-6 rounded-xl border border-red-900/30 hover:border-[#FF6B2B] transition-all duration-300">
+                 {/*   <div className="bg-black p-6 rounded-xl border border-red-900/30 hover:border-[#FF6B2B] transition-all duration-300">
                       <h4 className="text-lg font-semibold mb-2">This Week</h4>
                       <div className="space-y-2">
                         {Object.entries(userProfile.apiUsage.thisWeek).map(
@@ -352,7 +367,7 @@ const App: React.FC = () => {
                           ),
                         )}
                       </div>
-                    </div>
+                    </div> 
                     <div className="bg-black p-6 rounded-xl border border-red-900/30 hover:border-[#FF6B2B] transition-all duration-300">
                       <h4 className="text-lg font-semibold mb-2">This Month</h4>
                       <div className="space-y-2">
@@ -368,7 +383,7 @@ const App: React.FC = () => {
                           ),
                         )}
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>

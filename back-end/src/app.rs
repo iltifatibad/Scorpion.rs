@@ -202,16 +202,37 @@ pub async fn get_data(
     match query {
         Ok(mut rows) => {
             if let Some(datas) = rows.next().await.expect("Failed Read Datas") {
-                let data = Userdata {
-                    id: datas.get(0).unwrap(),
-                    name: datas.get(1).unwrap(),
-                    surname: datas.get(2).unwrap(),
-                    email: datas.get(3).unwrap(),
-                    company: datas.get(4).unwrap(),
-                    plan: datas.get(5).unwrap(),
-                    tfa: datas.get(6).unwrap(),
-                };
-                Ok(HttpResponse::Ok().json(data))
+                let query_limit = conn
+                    .query(
+                        "SELECT token_usage from limits WHERE id = ? ",
+                        libsql::params![datas.get(1)],
+                    )
+                    .await;
+                match query_limit {
+                    Ok(mut limit_row) => {
+                        if let Some(limit_data) = limit_row
+                            .next()
+                            .await
+                            .expect("Failed To Get Data From Database")
+                        {
+                            let data = Userdata {
+                                id: datas.get(0).unwrap(),
+                                name: datas.get(1).unwrap(),
+                                surname: datas.get(2).unwrap(),
+                                email: datas.get(3).unwrap(),
+                                company: datas.get(4).unwrap(),
+                                plan: datas.get(5).unwrap(),
+                                tfa: datas.get(6).unwrap(),
+                                tokenusage: limit_data.get(0).unwrap(),
+                            };
+                            Ok(HttpResponse::Ok().json(data))
+                        } else {
+                            Ok(HttpResponse::BadRequest()
+                                .json(" Failed To Get Token Limit From DataBase "))
+                        }
+                    }
+                    Err(_) => Ok(HttpResponse::BadRequest().json(" Row Isn't Returned ")),
+                }
             } else {
                 Ok(HttpResponse::BadRequest().json("Token Isn't Find"))
             }
