@@ -69,10 +69,10 @@ const App: React.FC = () => {
     const fetchData = async () => {
       const token = window.sessionStorage.getItem("token");
       const id = window.sessionStorage.getItem("id");
-            if (!token) {
+      if (!token) {
         setTimeout(() => {
           window.location.href = "/";
-        }, 10000);
+        }, 1000);
         return;
       }
 
@@ -86,6 +86,21 @@ const App: React.FC = () => {
           },
         },
       );
+
+       if (data.status == 401) {
+        const new_token = await data.json();
+        console.log(new_token.token)
+        window.sessionStorage.setItem("token", new_token.token);
+
+        data = await fetch("https://api.authub.tech/user/get/data", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `${window.sessionStorage.getItem("token")}`,
+          },
+        });
+      }
+
 
       const result = await dataResponse.json();
 

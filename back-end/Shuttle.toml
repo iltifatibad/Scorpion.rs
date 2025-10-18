@@ -4,3 +4,9 @@ include = [
   "public_key.pem",
   "Secrets.toml"
 ]
+
+[build]
+assets = [
+  "private_key.pem",
+  "public_key.pem"
+]

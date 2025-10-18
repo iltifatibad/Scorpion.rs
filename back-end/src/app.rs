@@ -113,7 +113,11 @@ pub async fn create_user(
     }
 
     match result {
-        Ok(_) => Ok(HttpResponse::Ok().json(token.clone())),
+        Ok(_) => {
+            let _create_limit = conn.execute("INSERT INTO limits (id, token_usage, login_usage, signup_usage) VALUES (?, ?, ?, ?)",
+                libsql::params![ranid, 0, 0, 0]).await;
+            Ok(HttpResponse::Ok().json(token.clone()))
+        }
         Err(e) => {
             eprintln!("Error occurred while inserting user: {:?}", e);
             Ok(HttpResponse::InternalServerError().json(format!("Error: {}", e)))
@@ -205,7 +209,7 @@ pub async fn get_data(
                 let query_limit = conn
                     .query(
                         "SELECT token_usage from limits WHERE id = ? ",
-                        libsql::params![datas.get(1)],
+                        libsql::params![datas.get(0)],
                     )
                     .await;
                 match query_limit {

@@ -44,6 +44,7 @@ fn config_handler(config: &mut web::ServiceConfig) {
 
 pub async fn check_f() {
     let home_dir = std::env::current_dir().expect("Failed to get home directory");
+    println!(" HOME DIRRRRR : {:?}", home_dir);
     let private_key_path = home_dir.join("private_key.pem");
     let public_key_path = home_dir.join("public_key.pem");
 
@@ -52,7 +53,12 @@ pub async fn check_f() {
     } else {
         println!("Creating Keys");
         match File::create(private_key_path.clone()) {
-            Ok(_) => {}
+            Ok(_) => {
+                println!(
+                    " NEW PRIVATE KEY CREATED : PATH {:?}",
+                    private_key_path.clone()
+                )
+            }
             Err(_) => {}
         };
 
