@@ -412,8 +412,8 @@ const App: React.FC = () => {
               <div className="grid md:grid-cols-3 gap-8">
                 <div className="md:col-span-1">
                   <div className="bg-black p-8 rounded-xl border border-red-900/30 text-center text-white">
-                    <h2 className="text-xl font-bold">Token Managment</h2>
-                    <p className="text-gray-400 mt-2"> My Old Tokens </p>
+                    <h2 className="text-xl font-bold"> WARNING !</h2>
+                    <p className="text-gray-400 mt-2"> Don't Share Token With Anyone </p>
                   </div>
                 </div>
 
