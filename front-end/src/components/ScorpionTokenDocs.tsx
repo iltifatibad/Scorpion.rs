@@ -9,6 +9,55 @@ const TokenDocs: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("quick-start");
 
+   const [User, setUser] = useState({
+    id: "",
+    name: "",
+    surname: "",
+    email: "",
+    company: "",
+    plan: "",
+  });
+ useEffect(() => {
+  const fetchdata = async () => {
+    if (window.sessionStorage.getItem("token") != null) {
+      Token(true);
+      let data = await fetch("https://api.authub.tech/user/get/data", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `${window.sessionStorage.getItem("token")}`,
+        },
+      });
+      if (data.status == 401) {
+        const new_token = await data.json();
+        console.log(new_token.token)
+        window.sessionStorage.setItem("token", new_token.token);
+
+        data = await fetch("https://api.authub.tech/user/get/data", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `${window.sessionStorage.getItem("token")}`,
+          },
+        });
+      }
+
+      const result = await data.json();
+           
+      setUser({
+        id: result.id || "",
+        name: result.name || "",
+        surname: result.surname || "",
+        email: result.email || "",
+        company: result.company || "",
+        plan: result.plan || "",
+      });
+    }
+  };
+  fetchdata();
+}, []);
+
+  
   const documentationContent = {
     "quick-start": {
       title: "Quick Start",
@@ -189,11 +238,22 @@ curl -X POST http://api.authub.tech/auth/token
 
           {/* Sağ Menü ve Butonlar */}
           <div className="flex items-center gap-6">
-            <a href="LOS" className="hidden md:block">
-              <button className="!rounded-button bg-gradient-to-r from-gray-800 to-gray-950 hover:from-gray-700 hover:to-gray-900 px-6 py-2 cursor-pointer whitespace-nowrap shadow-lg shadow-gray-900/20 border border-gray-900/30">
-                Login / Sign Up
-              </button>
+                 <a className="hidden md:block">
+              {!isToken ? (
+                <a href="LOS">
+                  <button className="!rounded-button bg-gradient-to-r from-gray-800 to-gray-950 hover:from-gray-700 hover:to-gray-900 px-6 py-2 cursor-pointer whitespace-nowrap shadow-lg shadow-gray-900/20 border border-gray-900/30">
+                    Login / SignUp
+                  </button>
+                </a>
+              ) : (
+                <a href="Account">
+                  <button className="!rounded-button bg-gradient-to-r from-gray-800 to-gray-950 hover:from-gray-700 hover:to-gray-900 px-6 py-2 cursor-pointer whitespace-nowrap shadow-lg shadow-gray-900/20 border border-gray-900/30">
+                    {User.name}
+                  </button>
+                </a>
+              )}
             </a>
+
 
             {/* Mobil Menü Butonu */}
             <button
@@ -205,6 +265,29 @@ curl -X POST http://api.authub.tech/auth/token
           </div>
         </div>
       </header>
+
+            {isMenuOpen && (
+        <div className="fixed top-16 left-0 w-full bg-black/95 backdrop-blur-md z-40 md:hidden !block">
+          <div className="flex flex-col items-center gap-4 py-6">
+            {!isToken ? (
+                <a href="LOS">
+                  <button className="!rounded-button bg-gradient-to-r from-gray-800 to-gray-950 hover:from-gray-700 hover:to-gray-900 px-6 py-2 cursor-pointer whitespace-nowrap shadow-lg shadow-gray-900/20 border border-gray-900/30">
+                    Login / SignUp
+                  </button>
+                </a>
+              ) : (
+                <a href="Account">
+                  <button className="!rounded-button bg-gradient-to-r from-gray-800 to-gray-950 hover:from-gray-700 hover:to-gray-900 px-6 py-2 cursor-pointer whitespace-nowrap shadow-lg shadow-gray-900/20 border border-gray-900/30">
+                    {User.name}
+                  </button>
+                </a>
+              )}
+
+          </div>
+        </div>
+      )}
+
+    
       <br></br>
       <section className="py-20 px-4">
         <div className="max-w-7xl mx-auto">
