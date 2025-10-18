@@ -1,3 +1,7 @@
 /target
 .shuttle*
-Secrets.toml
+../back-end/private_key.pem
+../back-end/public_key.pem
+../back-end/Shuttle.toml
+../back-end/Secrets.toml
+../back-end/Secrets1.toml
