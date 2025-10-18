@@ -76,7 +76,7 @@ const App: React.FC = () => {
         return;
       }
 
-      const dataResponse = await fetch(
+      let dataResponse = await fetch(
         "https://api.authub.tech/user/get/data",
         {
           method: "POST",
