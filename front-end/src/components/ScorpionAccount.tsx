@@ -299,11 +299,11 @@ const App: React.FC = () => {
                 <div className="md:col-span-1">
                   <div className="bg-black p-8 rounded-xl border border-red-900/30 hover:border-[#FF6B2B] transition-all duration-300">
                     <div className="text-center mb-6">
-                      <img
+                    {/*  <img
                         src="https://public.readdy.ai/ai/img_res/fa4b564308119c94026b72cc7d49c0b0.jpg"
                         alt="Profile"
                         className="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-[#FF6B2B]/20 hover:border-[#FF6B2B] transition-colors"
-                      />
+                      /> */}
                       <h2 className="text-2xl font-bold">{userData.id}</h2>
 
                       <h2 className="text-2xl font-bold">
