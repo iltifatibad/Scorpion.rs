@@ -126,7 +126,7 @@ const App: React.FC = () => {
     apiUsage: {
       today: {
         "Data API": userData.tokenusage,
-        "Analytics API": 0,
+        "Login API": 0,
         "Auth API": 0,
       },
       // thisWeek: {
