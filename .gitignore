@@ -3,3 +3,4 @@
 ../Scorpion.rs/back-end/Secrets1.toml
 ../Scorpion.rs/back-end/public_key.pem
 ../Scorpion.rs/back-end/private_key.pem
+../Scorpion.rs/back-end/src/smtp.rs
