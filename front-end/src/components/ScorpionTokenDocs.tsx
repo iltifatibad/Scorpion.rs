@@ -8,8 +8,8 @@ import * as echarts from "echarts";
 const TokenDocs: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("quick-start");
-
-   const [User, setUser] = useState({
+  const [isToken, Token] = useState(false);
+  const [User, setUser] = useState({
     id: "",
     name: "",
     surname: "",
