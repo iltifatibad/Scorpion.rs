@@ -92,7 +92,7 @@ const App: React.FC = () => {
         console.log(new_token.token)
         window.sessionStorage.setItem("token", new_token.token);
 
-        data = await fetch("https://api.authub.tech/user/get/data", {
+        dataResponse = await fetch("https://api.authub.tech/user/get/data", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
