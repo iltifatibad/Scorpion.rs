@@ -149,34 +149,18 @@ curl -X POST http://api.authub.tech/auth/token
     endpoints: {
       title: "API Endpoints",
       content: `
-        <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">User Endpoints</h3>
+        <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">Token Endpoints</h3>
         <div class="space-y-4 mb-6">
           <div class="border border-gray-700 rounded-lg p-4 hover:border-[#FF6B2B] hover:shadow-[0_0_10px_rgba(255,107,43,0.3)] transition-all duration-300">
-            <h4 class="font-bold">GET /api/v1/users</h4>
-            <p class="text-gray-400">Lists all users</p>
+            <h4 class="font-bold"> POST https://api.authub.com/create/token/user </h4>
+        <p class="text-gray-400"> Make Request For Create A Token / Tokens For User / Users </p>
           </div>
           <div class="border border-gray-700 rounded-lg p-4 hover:border-[#FF6B2B] hover:shadow-[0_0_10px_rgba(255,107,43,0.3)] transition-all duration-300">
-            <h4 class="font-bold">POST /api/v1/users</h4>
-            <p class="text-gray-400">Creates a new user</p>
+            <h4 class="font-bold"> POST http://api.authub.tech/auth/token </h4>
+            <p class="text-gray-400"> Verification of the token generated for the user </p>
           </div>
-          <div class="border border-gray-700 rounded-lg p-4 hover:border-[#FF6B2B] hover:shadow-[0_0_10px_rgba(255,107,43,0.3)] transition-all duration-300">
-            <h4 class="font-bold">PUT /api/v1/users/:id</h4>
-            <p class="text-gray-400">Updates user information</p>
-          </div>
-        </div>
-
-        <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">Token Endpoints</h3>
-        <div class="space-y-4">
-          <div class="border border-gray-700 rounded-lg p-4 hover:border-[#FF6B2B] hover:shadow-[0_0_10px_rgba(255,107,43,0.3)] transition-all duration-300">
-            <h4 class="font-bold">POST /api/v1/tokens</h4>
-            <p class="text-gray-400">Creates a new token</p>
-          </div>
-          <div class="border border-gray-700 rounded-lg p-4 hover:border-[#FF6B2B] hover:shadow-[0_0_10px_rgba(255,107,43,0.3)] transition-all duration-300">
-            <h4 class="font-bold">DELETE /api/v1/tokens/:id</h4>
-            <p class="text-gray-400">Revokes a token</p>
-          </div>
-        </div>
-      `,
+       </div>
+     `,
     },
     "rate-limiting": {
       title: "Rate Limits",
@@ -188,37 +172,30 @@ curl -X POST http://api.authub.tech/auth/token
               <tr class="border-b border-gray-700">
                 <th class="py-2 px-4 text-left">Plan</th>
                 <th class="py-2 px-4 text-left">Per Minute Limit</th>
-                <th class="py-2 px-4 text-left">Daily Limit</th>
+                <th class="py-2 px-4 text-left">Montly Limit</th>
               </tr>
             </thead>
             <tbody>
               <tr class="border-b border-gray-700 hover:bg-red-900/20 transition-colors">
                 <td class="py-2 px-4">Free</td>
-                <td class="py-2 px-4">60 requests</td>
-                <td class="py-2 px-4">1,000 requests</td>
+                <td class="py-2 px-4">Limitless requests</td>
+                <td class="py-2 px-4">100 requests</td>
               </tr>
               <tr class="border-b border-gray-700 hover:bg-red-900/20 transition-colors">
                 <td class="py-2 px-4">Premium</td>
-                <td class="py-2 px-4">300 requests</td>
+                <td class="py-2 px-4">Limitless requests</td>
                 <td class="py-2 px-4">10,000 requests</td>
               </tr>
               <tr class="hover:bg-red-900/20 transition-colors">
                 <td class="py-2 px-4">Business</td>
-                <td class="py-2 px-4">1,000 requests</td>
-                <td class="py-2 px-4">50,000 requests</td>
+                <td class="py-2 px-4">Limitless</td>
+                <td class="py-2 px-4">Limitless requests</td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <h3 class="text-2xl font-bold mb-4 hover:text-[#FF6B2B] transition-colors">Rate Limit Response</h3>
-        <pre class="bg-gray-900 p-4 rounded-lg hover:border-[#FF6B2B] hover:border transition-all duration-300">
-{
-  "error": "rate_limit_exceeded",
-  "message": "Rate limit exceeded. Please try again in 60 seconds.",
-  "reset_time": "2025-03-17T12:00:00Z"
-}
-        </pre>
       `,
     },
   };
