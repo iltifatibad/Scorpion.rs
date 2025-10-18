@@ -88,7 +88,7 @@ const App: React.FC = () => {
       );
 
        if (dataResponse.status == 401) {
-        const new_token = await data.json();
+        const new_token = await dataResponse.json();
         console.log(new_token.token)
         window.sessionStorage.setItem("token", new_token.token);
 
