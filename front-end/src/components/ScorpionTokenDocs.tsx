@@ -304,7 +304,7 @@ curl -X POST http://api.authub.tech/auth/token
         </div>
       </section>
 
-      <section className="py-20 px-4 bg-black border-t border-b border-red-900/30">
+   {/*   <section className="py-20 px-4 bg-black border-t border-b border-red-900/30">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-4xl font-bold text-center mb-16 bg-gradient-to-r from-[#FF6B2B] to-[#1B2735] text-transparent bg-clip-text hover:scale-105 transition-transform">
             Example Applications
@@ -366,7 +366,7 @@ curl -X POST http://api.authub.tech/auth/token
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
     </div>
   );
 };
