@@ -108,11 +108,6 @@ const LogSign: React.FC = () => {
       <header className="fixed w-full top-0 z-50 bg-black/80 backdrop-blur-md border-b border-red-900/30">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <img
-              src="https://public.readdy.ai/ai/img_res/4347aebf464a7288bb9b5e0791344110.jpg"
-              alt="Scorpion Logo"
-              className="w-12 h-12 object-cover"
-            />
             <a href="/">
               <span className="text-2xl font-bold text-orange-500">
                 Authub.tech
