@@ -275,11 +275,11 @@ const MainPage: React.FC = () => {
             <div className="bg-gradient-to-br from-black/40 to-[#1B2735]/40 p-8 rounded-xl backdrop-blur-sm transform scale-105 border-2 border-gray-600">
               <h3 className="text-2xl font-bold mb-4">Premium</h3>
               <div className="text-4xl font-bold mb-8">
-                $19.99<span className="text-xl text-gray-400">/month</span>
+                $??.??<span className="text-xl text-gray-400">/month</span>
               </div>
               <ul className="space-y-4 mb-8">
                 <li>
-                  <i className="fas fa-check text-orange-500 mr-2"></i>10,000
+                  <i className="fas fa-check text-orange-500 mr-2"></i>50,000
                   API Requests Per/Month
                 </li>
                 <li>
@@ -298,7 +298,7 @@ const MainPage: React.FC = () => {
             <div className="bg-black p-8 rounded-xl backdrop-blur-sm border border-orange-500/30">
               <h3 className="text-2xl font-bold mb-4">Enterprise</h3>
               <div className="text-4xl font-bold mb-8">
-                $99.99<span className="text-xl text-gray-400">/month</span>
+                $??.??<span className="text-xl text-gray-400">/month</span>
               </div>
               <ul className="space-y-4 mb-8">
                 <li>
