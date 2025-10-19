@@ -188,7 +188,7 @@ curl -X POST http://api.authub.tech/auth/token
               </tr>
               <tr class="hover:bg-red-900/20 transition-colors">
                 <td class="py-2 px-4">Business</td>
-                <td class="py-2 px-4">Limitless</td>
+                <td class="py-2 px-4">Limitless requests</td>
                 <td class="py-2 px-4">Limitless requests</td>
               </tr>
             </tbody>
